@@ -17,9 +17,28 @@ BACKGROUND = pygame.image.load('./assets/images/sunset.png')
 PLAYER_IDLE = pygame.image.load('./assets/images/player_idle.png')
 PLAYER_IDLE = pygame.transform.scale(PLAYER_IDLE, (288, 384))
 
-target_x, target_y = 120, 120
+target_x, target_y = 160, 160
 TARGET = pygame.image.load('./assets/images/target.png').convert_alpha()
 TARGET = pygame.transform.scale(TARGET, (60, 60))
+target = {
+    "image": TARGET,
+    "x": target_x, "y": target_y,
+    "hp": 99,
+    "zones": {},  # 구역 없음
+}
+
+ENEMY = pygame.image.load('./assets/images/enemy_normal_idle.png').convert_alpha()
+ENEMY = pygame.transform.smoothscale(ENEMY, (120, 180))
+enemy = {
+    "image": ENEMY,
+    "x": 60, "y": 50,
+    "hp": 2,
+    "zones": {"head": (0.38, 0.63, 0.11, 0.23)},  # (왼, 오른, 위, 아래) 비율
+}
+
+enemies = [target, enemy]
+
+DAMAGE = {"head": 2, "body": 1}
 
 shots = []
 
@@ -61,6 +80,7 @@ def get_input():
 
     return fired, key, quit_requested
 
+
 def control_crosshair(key, cross_x, cross_y):
     speed_moving = 0.5
     if key[pygame.K_LSHIFT]:
@@ -80,18 +100,20 @@ def control_crosshair(key, cross_x, cross_y):
 
     return cross_x, cross_y, moving, dash
 
+
 def wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay):
     if wobble_vy <= -0.5 or wobble_vy >= 0.5:
         wobble_ay *= -1
     wobble_vy += wobble_ay
     cross_y += wobble_vy
 
-    wobble_vx += random.uniform(-0.1, 0.1)
+    wobble_vx += random.uniform(-0.07, 0.07)
     wobble_vx *= 0.95
     cross_x += wobble_vx
-#   cross_x += random.uniform(-2, 2) # 겁쟁이 모드
+#   cross_x += random.uniform(-2, 2)  # 겁쟁이 모드
 
     return cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay
+
 
 def pick_shot_point(cross_x, cross_y, r):
     while True:
@@ -106,16 +128,28 @@ def pick_shot_point(cross_x, cross_y, r):
 
     return hit_x, hit_y
 
-def is_hit(hit_x, hit_y):
-    hit = False
 
-    if (target_x <= hit_x < target_x + TARGET.get_width() and target_y <= hit_y < target_y + TARGET.get_height()):
-        local_x = int(hit_x - target_x)            
-        local_y = int(hit_y - target_y)
+def hit_part(hit_x, hit_y, obj):
+    img = obj["image"]
+    width, height = img.get_size()
+    local_x = int(hit_x - obj["x"])
+    local_y = int(hit_y - obj["y"])
 
-        hit = TARGET.get_at((local_x, local_y)).a > 0
+    # 이미지 밖?
+    if not (0 <= local_x < width and 0 <= local_y < height):
+        return None
 
-    return hit
+    # 투명 픽셀 O?
+    if img.get_at((local_x, local_y)).a == 0:
+        return None
+
+    # 명중 OK, 부위 판별
+    for body_part, (left, right, top, bottom) in obj["zones"].items():
+        if width * left <= local_x < width * right and height * top <= local_y < height * bottom:
+            return body_part
+
+    return "body"
+
 
 def update_radius(r, fired, moving, dash):
     if fired:
@@ -131,11 +165,13 @@ def update_radius(r, fired, moving, dash):
 
     return r
 
+
 def limit_position(cross_x, cross_y):
     cross_x = max(0, min(cross_x, WIDTH))
     cross_y = max(0, min(cross_y, HEIGHT))
 
     return cross_x, cross_y
+
 
 def update_shots(shots):
     for shot in shots:
@@ -145,12 +181,14 @@ def update_shots(shots):
 
     return shots
 
+
 def draw_all(cross_x, cross_y, r, shots):
     screen.blit(BACKGROUND, (0, 0)) # 배경
 
-    screen.blit(PLAYER_IDLE, (-130, 40)) # 플레이어
+    screen.blit(PLAYER_IDLE, (-140, 40)) # 플레이어
 
-    screen.blit(TARGET, (target_x, target_y)) # 과녁
+    for enemy in enemies:
+        screen.blit(enemy["image"], (enemy["x"], enemy["y"]))
 
     # 조준점 (원)
     pygame.draw.circle(screen, GREEN, (int(cross_x), int(cross_y)), int(r), 2)
@@ -187,9 +225,14 @@ while running:
         hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
         shots.append([hit_x, hit_y, 30])
 
-        if is_hit(hit_x, hit_y):
-#           hits += 1
-            print("HIT")
+        for enemy in enemies:
+            part = hit_part(hit_x, hit_y, enemy)
+            if part:
+                enemy["hp"] -= DAMAGE.get(part, 0)
+                print(part, "hp:", enemy["hp"])
+                break
+
+    enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
 
     # 반지름 변화 (및 크기 제한)
     r = update_radius(r, fired, moving, dash)
