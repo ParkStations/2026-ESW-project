@@ -17,28 +17,28 @@ BACKGROUND = pygame.image.load('./assets/images/sunset.png')
 PLAYER_IDLE = pygame.image.load('./assets/images/player_idle.png')
 PLAYER_IDLE = pygame.transform.scale(PLAYER_IDLE, (288, 384))
 
-target_x, target_y = 160, 160
+target_x, target_y = 160, 160  # 임시
 TARGET = pygame.image.load('./assets/images/target.png').convert_alpha()
 TARGET = pygame.transform.scale(TARGET, (60, 60))
 target = {
     "image": TARGET,
     "x": target_x, "y": target_y,
     "hp": 99,
-    "zones": {},  # 구역 없음
+    "zones": {},  # 특수 판정 없음
 }
 
 ENEMY = pygame.image.load('./assets/images/enemy_normal_idle.png').convert_alpha()
 ENEMY = pygame.transform.smoothscale(ENEMY, (120, 180))
 enemy = {
     "image": ENEMY,
-    "x": 60, "y": 50,
+    "x": 60, "y": 50,  # 임시
     "hp": 2,
     "zones": {"head": (0.38, 0.63, 0.11, 0.23)},  # (왼, 오른, 위, 아래) 비율
 }
 
 enemies = [target, enemy]
 
-DAMAGE = {"head": 2, "body": 1}
+DAMAGE = {"head": 2, "body": 4}
 
 shots = []
 
