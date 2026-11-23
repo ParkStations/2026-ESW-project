@@ -16,6 +16,7 @@ BACKGROUND = pygame.image.load('./assets/images/sunset.png')
 
 PLAYER_IDLE = pygame.image.load('./assets/images/player_idle.png')
 PLAYER_IDLE = pygame.transform.scale(PLAYER_IDLE, (288, 384))
+player_hp = 10
 
 target_x, target_y = 160, 160  # 임시
 TARGET = pygame.image.load('./assets/images/target.png').convert_alpha()
@@ -31,14 +32,50 @@ ENEMY = pygame.image.load('./assets/images/enemy_normal_idle.png').convert_alpha
 ENEMY = pygame.transform.smoothscale(ENEMY, (120, 180))
 enemy = {
     "image": ENEMY,
-    "x": 60, "y": 50,  # 임시
-    "hp": 2,
-    "zones": {"head": (0.38, 0.63, 0.11, 0.23)},  # (왼, 오른, 위, 아래) 비율
+    "x": 60, "y": 50,                             # 임시 좌표
+    "hp": 7,                                      # lv.3 hp:7
+    "zones": {"head": (0.38, 0.63, 0.11, 0.23)},  # 특수판정 (왼, 오른, 위, 아래) 비율
+    "attack_interval": 1.0, "attack_timer": 1.0,
+    "attack_damage": 1, "attack_accuracy": 0.6
 }
 
-enemies = [target, enemy]
+enemies = [enemy]
 
-DAMAGE = {"head": 2, "body": 4}
+PART_MULT = {"head": 100, "body": 1, "hat": 0}
+
+GUNS = {
+    "Schofield": {
+        "name": "Schofield",
+        "damage": 3,          # 위력
+        "max_ammo": 6,        # 장탄수
+        "fire_interval": 0.3, # 발사 간격(초)
+        "reload_time": 1.5,   # 장전 시간(초)
+    },
+    "Cattleman": {
+        "name": "Cattleman",
+        "damage": 4,
+        "max_ammo": 6,
+        "fire_interval": 0.5,
+        "reload_time": 0.4,
+    },
+    "Ranger": {
+        "name": "Ranger",
+        "damage": 7,
+        "max_ammo": 5,
+        "fire_interval": 0.8,
+        "reload_time": 0.8,
+    },
+}
+
+inventory = [
+    {"id": "Cattleman", "ammo": GUNS["Cattleman"]["max_ammo"]},
+    {"id": "Ranger", "ammo": GUNS["Ranger"]["max_ammo"]},
+    {"id": "Schofield", "ammo": GUNS["Schofield"]["max_ammo"]}
+]
+holding = 0
+current_gun = inventory[holding]
+reload_timer = 0
+fire_cooldown = 0
 
 shots = []
 
@@ -50,6 +87,7 @@ GREEN = (50, 255, 50)
 
 # 초기값
 running = True
+state = "playing"
 
 cross_x = WIDTH // 2
 cross_y = HEIGHT // 2
@@ -65,20 +103,30 @@ RADIUS_MAX = 25
 
 # 함수
 def get_input():
-    fired = False
     quit_requested = False
+    left_pressed = False
+    right_pressed = False
+    fire_pressed = False
 
+    # 독립 입력으로 판정
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             quit_requested = True
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
-                fired = True
+            if event.key == pygame.K_a:     # 왼쪽 입력
+                left_pressed = True
 
+            if event.key == pygame.K_d:     # 오른쪽 입력
+                right_pressed = True
+
+            if event.key == pygame.K_SPACE: # A 입력
+                fire_pressed = True
+
+    # 연속 입력으로 판정
     key = pygame.key.get_pressed()
 
-    return fired, key, quit_requested
+    return quit_requested, left_pressed, right_pressed, fire_pressed, key
 
 
 def control_crosshair(key, cross_x, cross_y):
@@ -182,6 +230,22 @@ def update_shots(shots):
     return shots
 
 
+def enemy_attack(enemies, player_hp, dt):
+    for enemy in enemies:
+        enemy["attack_timer"] -= dt
+
+        if enemy["attack_timer"] <= 0:
+            if random.random() < enemy["attack_accuracy"]:
+                player_hp -= enemy["attack_damage"]
+                print("적 공격 성공! hp:", player_hp)
+            else:
+                print("적 공격 실패! hp:", player_hp)
+
+            enemy["attack_timer"] = enemy["attack_interval"]
+
+    return player_hp
+
+
 def draw_all(cross_x, cross_y, r, shots):
     screen.blit(BACKGROUND, (0, 0)) # 배경
 
@@ -204,41 +268,95 @@ def draw_all(cross_x, cross_y, r, shots):
 # main()
 while running:
     # FPS 설정
-    clock.tick(60)
+    dt = clock.tick(60) / 1000
 
-    # 입력 읽기
-    fired, key, quit_requested = get_input()
+    # 입력 받기
+    quit_requested, left_pressed, right_pressed, fire_pressed, key = get_input()
     if quit_requested:
-        running = False
+            running = False
 
-    # 조준점 컨트롤
-    cross_x, cross_y, moving, dash = control_crosshair(key, cross_x, cross_y)
+    if state == "playing":
+        # 조준점 컨트롤
+        cross_x, cross_y, moving, dash = control_crosshair(key, cross_x, cross_y)
 
-    # 조준점 흔들림
-    cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay = wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay)
+        # 조준점 흔들림
+        cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay = wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay)
 
-    # 조준점 좌표 제한
-    cross_x, cross_y = limit_position(cross_x, cross_y)
+        # 조준점 좌표 제한
+        cross_x, cross_y = limit_position(cross_x, cross_y)
 
-    # 탄착점 계산 및 추가, 피격 판정 (반지름 변화 전 !!!)
-    if fired:
-        hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
-        shots.append([hit_x, hit_y, 30])
+        # 엄폐 모드 (총 변경 및 장전)
+        current_gun = inventory[holding]
+        reload_mode = key[pygame.K_r]
+        reloading = reload_mode and current_gun["ammo"] < GUNS[current_gun["id"]]["max_ammo"]
 
-        for enemy in enemies:
-            part = hit_part(hit_x, hit_y, enemy)
-            if part:
-                enemy["hp"] -= DAMAGE.get(part, 0)
-                print(part, "hp:", enemy["hp"])
-                break
+        if reload_mode:
+            if left_pressed:
+                holding = (holding - 1) % len(inventory)
+                reload_timer = 0
+            elif right_pressed:
+                holding = (holding + 1) % len(inventory)
+                reload_timer = 0
+                
+            current_gun = inventory[holding]
+            reloading = current_gun["ammo"] < GUNS[current_gun["id"]]["max_ammo"]
 
-    enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
+            if reloading:
+                reload_timer += dt
 
-    # 반지름 변화 (및 크기 제한)
-    r = update_radius(r, fired, moving, dash)
+                if reload_timer >= GUNS[current_gun["id"]]["reload_time"]:
+                    if current_gun["id"] == "Schofield":
+                        current_gun["ammo"] = GUNS[current_gun["id"]]["max_ammo"]
+                    else:
+                        current_gun["ammo"] += 1
+                    
+                    reload_timer = 0
+                    print("장전")
+            else:
+                reload_timer = 0
 
-    # 탄착점 갱신
-    shots = update_shots(shots)
+        # 탄착점 계산 및 추가, 피격 판정 (반지름 변화 전 !!!)
+        fire_cooldown = max(0, fire_cooldown - dt)
+        fired = fire_pressed and fire_cooldown <= 0 and current_gun["ammo"] > 0 and not reload_mode
+
+        if fire_pressed and current_gun["ammo"] <= 0 and not reload_mode:
+            print("딸깍")
+
+        if fired:
+            fire_cooldown = GUNS[current_gun["id"]]["fire_interval"]
+            current_gun["ammo"] -= 1
+
+            hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
+            shots.append([hit_x, hit_y, 30])
+
+            for enemy in enemies:
+                part = hit_part(hit_x, hit_y, enemy)
+                if part:
+                    enemy["hp"] -= GUNS[current_gun["id"]]["damage"] * PART_MULT.get(part, 0)
+                    print(part, "hp:", enemy["hp"])
+                    break
+
+        enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
+
+        # 반지름 변화 (및 크기 제한)
+        r = update_radius(r, fired, moving, dash)
+
+        # 탄착점 갱신
+        shots = update_shots(shots)
+
+        # 적 공격 (및 플레이어 hp 갱신)
+        #player_hp = enemy_attack(enemies, player_hp, dt)
+
+        if player_hp <= 0:
+            state = "gameover"
+            print(state)
+        elif len(enemies) == 0:
+            state = "clear"
+            print(state)
+   
+    elif state == "gameover" or state == "clear":
+        if key[pygame.K_RETURN]:
+            running = False
 
     # 그리기 (및 갱신)
     draw_all(cross_x, cross_y, r, shots)
