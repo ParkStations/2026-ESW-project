@@ -129,6 +129,37 @@ def get_input():
     return quit_requested, left_pressed, right_pressed, fire_pressed, key
 
 
+def switch_gun(holding, inventory_size, left_pressed, right_pressed, reload_timer):
+    if left_pressed:
+        holding = (holding - 1) % len(inventory)
+        reload_timer = 0
+        print("총 교체", holding)
+    elif right_pressed:
+        holding = (holding + 1) % len(inventory)
+        reload_timer = 0
+        print("총 교체", holding)
+
+    return holding, reload_timer
+
+
+def reload_gun(current_gun, reload_timer, dt):
+    if current_gun["ammo"] >= GUNS[current_gun["id"]]["max_ammo"]:
+        return 0
+
+    reload_timer += dt
+
+    if reload_timer >= GUNS[current_gun["id"]]["reload_time"]:
+        if current_gun["id"] == "Schofield":
+            current_gun["ammo"] = GUNS[current_gun["id"]]["max_ammo"]
+        else:
+            current_gun["ammo"] += 1
+
+        print("장전")
+        return 0
+    
+    return reload_timer
+
+
 def control_crosshair(key, cross_x, cross_y):
     speed_moving = 0.5
     if key[pygame.K_LSHIFT]:
@@ -161,6 +192,23 @@ def wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay):
 #   cross_x += random.uniform(-2, 2)  # 겁쟁이 모드
 
     return cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay
+
+
+def limit_position(cross_x, cross_y):
+    cross_x = max(0, min(cross_x, WIDTH))
+    cross_y = max(0, min(cross_y, HEIGHT))
+
+    return cross_x, cross_y
+
+
+def can_fire(fire_pressed, fire_cooldown, ammo, is_in_cover):
+    if is_in_cover or fire_cooldown > 0:
+        return False
+
+    if ammo <= 0: 
+        return False
+
+    return fire_pressed
 
 
 def pick_shot_point(cross_x, cross_y, r):
@@ -199,6 +247,24 @@ def hit_part(hit_x, hit_y, obj):
     return "body"
 
 
+def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
+    fire_cooldown = GUNS[current_gun["id"]]["fire_interval"]
+    current_gun["ammo"] -= 1
+
+    hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
+    shots.append([hit_x, hit_y, 30])
+
+    for enemy in enemies:
+        part = hit_part(hit_x, hit_y, enemy)
+
+        if part:
+            enemy["hp"] -= GUNS[current_gun["id"]]["damage"] * PART_MULT.get(part, 0)
+            print(part, "hp:", enemy["hp"])
+            break
+
+    return fire_cooldown
+
+
 def update_radius(r, fired, moving, dash):
     if fired:
         r += 5
@@ -212,13 +278,6 @@ def update_radius(r, fired, moving, dash):
     r = max(RADIUS_MIN, min(r, RADIUS_MAX))
 
     return r
-
-
-def limit_position(cross_x, cross_y):
-    cross_x = max(0, min(cross_x, WIDTH))
-    cross_y = max(0, min(cross_y, HEIGHT))
-
-    return cross_x, cross_y
 
 
 def update_shots(shots):
@@ -275,7 +334,19 @@ while running:
     if quit_requested:
             running = False
 
+    # 플레이 분기
     if state == "playing":
+        # 엄폐 모드 (총 변경 및 장전)
+        is_in_cover = key[pygame.K_r]
+
+        if is_in_cover:
+            holding, reload_timer = switch_gun(holding, len(inventory), left_pressed, right_pressed, reload_timer)
+            current_gun = inventory[holding]
+
+            reload_timer = reload_gun(current_gun, reload_timer, dt)
+
+            continue
+
         # 조준점 컨트롤
         cross_x, cross_y, moving, dash = control_crosshair(key, cross_x, cross_y)
 
@@ -285,56 +356,15 @@ while running:
         # 조준점 좌표 제한
         cross_x, cross_y = limit_position(cross_x, cross_y)
 
-        # 엄폐 모드 (총 변경 및 장전)
-        current_gun = inventory[holding]
-        reload_mode = key[pygame.K_r]
-        reloading = reload_mode and current_gun["ammo"] < GUNS[current_gun["id"]]["max_ammo"]
-
-        if reload_mode:
-            if left_pressed:
-                holding = (holding - 1) % len(inventory)
-                reload_timer = 0
-            elif right_pressed:
-                holding = (holding + 1) % len(inventory)
-                reload_timer = 0
-                
-            current_gun = inventory[holding]
-            reloading = current_gun["ammo"] < GUNS[current_gun["id"]]["max_ammo"]
-
-            if reloading:
-                reload_timer += dt
-
-                if reload_timer >= GUNS[current_gun["id"]]["reload_time"]:
-                    if current_gun["id"] == "Schofield":
-                        current_gun["ammo"] = GUNS[current_gun["id"]]["max_ammo"]
-                    else:
-                        current_gun["ammo"] += 1
-                    
-                    reload_timer = 0
-                    print("장전")
-            else:
-                reload_timer = 0
-
         # 탄착점 계산 및 추가, 피격 판정 (반지름 변화 전 !!!)
         fire_cooldown = max(0, fire_cooldown - dt)
-        fired = fire_pressed and fire_cooldown <= 0 and current_gun["ammo"] > 0 and not reload_mode
-
-        if fire_pressed and current_gun["ammo"] <= 0 and not reload_mode:
-            print("딸깍")
+        fired = can_fire(fire_pressed, fire_cooldown, current_gun["ammo"], is_in_cover)
 
         if fired:
-            fire_cooldown = GUNS[current_gun["id"]]["fire_interval"]
-            current_gun["ammo"] -= 1
+            fire_cooldown = fire_shot(cross_x, cross_y, r, current_gun, enemies, shots)
 
-            hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
-            shots.append([hit_x, hit_y, 30])
-
-            for enemy in enemies:
-                part = hit_part(hit_x, hit_y, enemy)
-                if part:
-                    enemy["hp"] -= GUNS[current_gun["id"]]["damage"] * PART_MULT.get(part, 0)
-                    print(part, "hp:", enemy["hp"])
-                    break
+        if not is_in_cover and fire_pressed and current_gun["ammo"] <= 0:
+            print("딸깍")
 
         enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
 
