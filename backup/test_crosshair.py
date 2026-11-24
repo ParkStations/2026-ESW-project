@@ -48,6 +48,7 @@ GUNS = {
         "name": "Schofield",
         "damage": 3,          # 위력
         "max_ammo": 6,        # 장탄수
+        "bloom": 5,           # 반동 (반지름 증가량)
         "fire_interval": 0.3, # 발사 간격(초)
         "reload_time": 1.5,   # 장전 시간(초)
     },
@@ -55,6 +56,7 @@ GUNS = {
         "name": "Cattleman",
         "damage": 4,
         "max_ammo": 6,
+        "bloom": 6,
         "fire_interval": 0.5,
         "reload_time": 0.4,
     },
@@ -62,6 +64,7 @@ GUNS = {
         "name": "Ranger",
         "damage": 7,
         "max_ammo": 5,
+        "bloom": 10,
         "fire_interval": 0.8,
         "reload_time": 0.8,
     },
@@ -76,6 +79,7 @@ holding = 0
 current_gun = inventory[holding]
 reload_timer = 0
 fire_cooldown = 0
+fired = False
 
 shots = []
 
@@ -101,41 +105,55 @@ r = 10
 RADIUS_MIN = 3
 RADIUS_MAX = 25
 
+DOUBLE_TAP_TIME = 250
+current_pressed = {"quit": False, "up": False, "left": False, "down": False, "right": False, "A": False}
+last = {"key": None, "time": None}
+pressed_time = 0
+dash = False
+moving = False
+
 # 함수
-def get_input():
-    quit_requested = False
-    left_pressed = False
-    right_pressed = False
-    fire_pressed = False
+def get_input(current_pressed, pressed_time):
+    # current_pressed 초기화
+    for name in current_pressed:
+        current_pressed[name] = False
 
     # 독립 입력으로 판정
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            quit_requested = True
+            current_pressed["quit"] = True
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_a:     # 왼쪽 입력
-                left_pressed = True
+            pressed_time = pygame.time.get_ticks()
 
-            if event.key == pygame.K_d:     # 오른쪽 입력
-                right_pressed = True
+            if event.key == pygame.K_w:     # 상 입력
+                current_pressed["up"] = True
 
-            if event.key == pygame.K_SPACE: # A 입력
-                fire_pressed = True
+            if event.key == pygame.K_a:     # 좌 입력
+                current_pressed["left"] = True
+
+            if event.key == pygame.K_s:     # 하 입력
+                current_pressed["down"] = True
+
+            if event.key == pygame.K_d:     # 우 입력
+                current_pressed["right"] = True
+
+            if event.key == pygame.K_k: # A 입력
+                current_pressed["A"] = True
 
     # 연속 입력으로 판정
     key = pygame.key.get_pressed()
 
-    return quit_requested, left_pressed, right_pressed, fire_pressed, key
+    return pressed_time, key
 
 
-def switch_gun(holding, inventory_size, left_pressed, right_pressed, reload_timer):
-    if left_pressed:
-        holding = (holding - 1) % len(inventory)
+def switch_gun(holding, inventory_size, current_pressed, reload_timer):
+    if current_pressed["left"]:
+        holding = (holding - 1) % inventory_size
         reload_timer = 0
         print("총 교체", holding)
-    elif right_pressed:
-        holding = (holding + 1) % len(inventory)
+    elif current_pressed["right"]:
+        holding = (holding + 1) % inventory_size
         reload_timer = 0
         print("총 교체", holding)
 
@@ -151,19 +169,37 @@ def reload_gun(current_gun, reload_timer, dt):
     if reload_timer >= GUNS[current_gun["id"]]["reload_time"]:
         if current_gun["id"] == "Schofield":
             current_gun["ammo"] = GUNS[current_gun["id"]]["max_ammo"]
+            print("일괄 장전")
         else:
             current_gun["ammo"] += 1
+            print("장전")
 
-        print("장전")
         return 0
     
     return reload_timer
 
 
-def control_crosshair(key, cross_x, cross_y):
-    speed_moving = 0.5
-    if key[pygame.K_LSHIFT]:
+def is_dash(moving, dash, current_pressed, pressed_time, last):
+    if not moving:
+        return False
+
+    if dash:
+        return True
+
+    if last["key"] is None:
+        return False
+
+    if current_pressed[last["key"]] and (pressed_time - last["time"] <= DOUBLE_TAP_TIME):
+        return True
+    
+    return False
+
+
+def control_crosshair(dash, key, cross_x, cross_y):
+    if dash:
         speed_moving = 1.0
+    else:
+        speed_moving = 0.5
 
     if key[pygame.K_w]:
         cross_y -= speed_moving
@@ -174,10 +210,7 @@ def control_crosshair(key, cross_x, cross_y):
     if key[pygame.K_d]:
         cross_x += speed_moving
 
-    moving = key[pygame.K_w] or key[pygame.K_a] or key[pygame.K_s] or key[pygame.K_d]
-    dash = moving and key[pygame.K_LSHIFT]
-
-    return cross_x, cross_y, moving, dash
+    return cross_x, cross_y
 
 
 def wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay):
@@ -265,19 +298,20 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
     return fire_cooldown
 
 
-def update_radius(r, fired, moving, dash):
+def update_radius(radius, current_gun, fired, moving, dash):
     if fired:
-        r += 5
+        radius += GUNS[current_gun["id"]]["bloom"]
     elif dash:
-        r += 0.5
+        radius += 0.5
     elif moving:
-        r += 0.03
+        radius += 0.03
     else:
-        r -= 0.09
+        #radius -= 0.09
+        radius -= 0.03 + 0.22 * (radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)
 
-    r = max(RADIUS_MIN, min(r, RADIUS_MAX))
+    radius = max(RADIUS_MIN, min(radius, RADIUS_MAX))
 
-    return r
+    return radius
 
 
 def update_shots(shots):
@@ -330,59 +364,68 @@ while running:
     dt = clock.tick(60) / 1000
 
     # 입력 받기
-    quit_requested, left_pressed, right_pressed, fire_pressed, key = get_input()
-    if quit_requested:
-            running = False
+    pressed_time, key = get_input(current_pressed, pressed_time)
+    if current_pressed["quit"]:
+        running = False
 
     # 플레이 분기
     if state == "playing":
         # 엄폐 모드 (총 변경 및 장전)
-        is_in_cover = key[pygame.K_r]
+        is_in_cover = key[pygame.K_m]
 
         if is_in_cover:
-            holding, reload_timer = switch_gun(holding, len(inventory), left_pressed, right_pressed, reload_timer)
-            current_gun = inventory[holding]
+            holding, reload_timer = switch_gun(holding, len(inventory), current_pressed, reload_timer)
 
+            current_gun = inventory[holding]
+            
             reload_timer = reload_gun(current_gun, reload_timer, dt)
 
-            continue
+        else:
+            # 대시 판단
+            moving = key[pygame.K_w] or key[pygame.K_a] or key[pygame.K_s] or key[pygame.K_d]
+            dash = is_dash(moving, dash, current_pressed, pressed_time, last)
 
-        # 조준점 컨트롤
-        cross_x, cross_y, moving, dash = control_crosshair(key, cross_x, cross_y)
+            for current_key in ("up", "left", "down", "right"):
+                if current_pressed[current_key]:
+                    last["key"] = current_key
+                    last["time"] = pressed_time
 
-        # 조준점 흔들림
-        cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay = wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay)
+            # 조준점 컨트롤
+            cross_x, cross_y = control_crosshair(dash, key, cross_x, cross_y)
 
-        # 조준점 좌표 제한
-        cross_x, cross_y = limit_position(cross_x, cross_y)
+            # 조준점 흔들림
+            cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay = wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay)
 
-        # 탄착점 계산 및 추가, 피격 판정 (반지름 변화 전 !!!)
-        fire_cooldown = max(0, fire_cooldown - dt)
-        fired = can_fire(fire_pressed, fire_cooldown, current_gun["ammo"], is_in_cover)
+            # 조준점 좌표 제한
+            cross_x, cross_y = limit_position(cross_x, cross_y)
 
-        if fired:
-            fire_cooldown = fire_shot(cross_x, cross_y, r, current_gun, enemies, shots)
+            # 탄착점 계산 및 추가, 피격 판정 (반지름 변화 전 !!!)
+            fire_cooldown = max(0, fire_cooldown - dt)
+            fired = can_fire(current_pressed["A"], fire_cooldown, current_gun["ammo"], is_in_cover)
 
-        if not is_in_cover and fire_pressed and current_gun["ammo"] <= 0:
-            print("딸깍")
+            if fired:
+                fire_cooldown = fire_shot(cross_x, cross_y, r, current_gun, enemies, shots)
 
-        enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
+            if current_pressed["A"] and current_gun["ammo"] <= 0:
+                print("딸깍")
 
-        # 반지름 변화 (및 크기 제한)
-        r = update_radius(r, fired, moving, dash)
+            enemies = [enemy for enemy in enemies if enemy["hp"] > 0]
 
-        # 탄착점 갱신
-        shots = update_shots(shots)
+            # 반지름 변화 (및 크기 제한)
+            r = update_radius(r, current_gun, fired, moving, dash)
 
-        # 적 공격 (및 플레이어 hp 갱신)
-        #player_hp = enemy_attack(enemies, player_hp, dt)
+            # 탄착점 갱신
+            shots = update_shots(shots)
 
-        if player_hp <= 0:
-            state = "gameover"
-            print(state)
-        elif len(enemies) == 0:
-            state = "clear"
-            print(state)
+            # 적 공격 (및 플레이어 hp 갱신)
+            #player_hp = enemy_attack(enemies, player_hp, dt)
+
+            if player_hp <= 0:
+                state = "gameover"
+                print(state)
+            elif len(enemies) == 0:
+                state = "clear"
+                print(state)
    
     elif state == "gameover" or state == "clear":
         if key[pygame.K_RETURN]:

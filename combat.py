@@ -1,0 +1,77 @@
+import random
+from config import GUNS, PART_MULT
+
+
+def pick_shot_point(cross_x, cross_y, r):
+    while True:
+        dx = random.uniform(-r, r)
+        dy = random.uniform(-r, r)
+
+        if dx**2 + dy**2 <= r**2:
+            break
+
+    return cross_x + dx, cross_y + dy
+
+
+def hit_part(hit_x, hit_y, obj):
+    img = obj["image"]
+    width, height = img.get_size()
+    local_x = int(hit_x - obj["x"])
+    local_y = int(hit_y - obj["y"])
+
+    # 이미지 밖?
+    if not (0 <= local_x < width and 0 <= local_y < height):
+        return None
+
+    # 투명 픽셀?
+    if img.get_at((local_x, local_y)).a == 0:
+        return None
+
+    # 명중, 부위 판별
+    for body_part, (left, right, top, bottom) in obj["zones"].items():
+        if width * left <= local_x < width * right and height * top <= local_y < height * bottom:
+            return body_part
+
+    return "body"
+
+
+def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
+    gun = GUNS[current_gun["id"]]
+    fire_cooldown = gun["fire_interval"]
+    current_gun["ammo"] -= 1
+
+    hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
+    shots.append([hit_x, hit_y, 30])
+
+    for enemy in enemies:
+        part = hit_part(hit_x, hit_y, enemy)
+
+        if part:
+            enemy["hp"] -= gun["damage"] * PART_MULT.get(part, 0)
+            print(part, "hp:", enemy["hp"])
+            break
+
+    return fire_cooldown
+
+
+def update_shots(shots):
+    for shot in shots:
+        shot[2] -= 1
+
+    return [shot for shot in shots if shot[2] > 0]
+
+
+def enemy_attack(enemies, player_hp, dt):
+    for enemy in enemies:
+        enemy["attack_timer"] -= dt
+
+        if enemy["attack_timer"] <= 0:
+            if random.random() < enemy["attack_accuracy"]:
+                player_hp -= enemy["attack_damage"]
+                print("적 공격 성공! hp:", player_hp)
+            else:
+                print("적 공격 실패! hp:", player_hp)
+
+            enemy["attack_timer"] = enemy["attack_interval"]
+
+    return player_hp
