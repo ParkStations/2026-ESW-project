@@ -1,12 +1,31 @@
-git pull origin main
+git pull origin no-pygame
 
 git add .
 git commit -m "-설명-"
-git push origin main
+git push origin no-pygame
 
-gun
-Schofield (S&W 모델 3) / 위력 약 / 장탄수 6발 / 발사 속도 빠름 / 장전 속도 빠름(일괄 장전 구현?)
-Cattleman (콜트 싱글 액션 아미) / 위력 중 / 장탄수 6발 / 발사 속도 중간 / 장전 속도 중간
-Ranger (콜트 워커) / 위력 강 / 장탄수 5발 / 발사 속도 느림 / 장전 속도 느림
 
-약 0.5초 딜레이
+# 화면 출력 공간
+frame = tk.Label(root)
+frame.pack()
+
+# 배경 복사
+copy = background.copy()
+
+# 그림 그리기 도구
+on_copy = ImageDraw.Draw(copy)
+
+# 오브젝트 그리기
+on_copy.ellipse(...)
+
+# 이미지 확대
+big_copy = copy.resize(...)
+
+# Tkinter 이미지로 변환
+tk_copy = ImageTk.PhotoImage(big_copy)
+
+# 화면 출력
+frame.configure(image=tk_copy)
+
+# 이미지 참조 유지
+frame.image = tk_copy

@@ -1,18 +1,17 @@
-import pygame
 import random
 from config import WIDTH, HEIGHT, GUNS, RADIUS_MIN, RADIUS_MAX
 
 
-def control_crosshair(dash, key, cross_x, cross_y):
+def control_crosshair(dash, pressed, cross_x, cross_y):
     speed_moving = 1.0 if dash else 0.5
 
-    if key[pygame.K_w]:
+    if "w" in pressed:
         cross_y -= speed_moving
-    if key[pygame.K_a]:
+    if "a" in pressed:
         cross_x -= speed_moving
-    if key[pygame.K_s]:
+    if "s" in pressed:
         cross_y += speed_moving
-    if key[pygame.K_d]:
+    if "d" in pressed:
         cross_x += speed_moving
 
     return cross_x, cross_y
