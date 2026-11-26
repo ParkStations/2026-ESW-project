@@ -1,17 +1,31 @@
-import pygame
-from config import GREEN
+from PIL import ImageDraw
+from config import GREEN, RED
 
 
-def draw_all(screen, background, player_img, enemies, cross_x, cross_y, r, shots):
-    screen.blit(background, (0, 0))          # 배경
-    screen.blit(player_img, (-140, 40))      # 플레이어
+def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
+    img = background.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
 
-    for enemy in enemies:
-        screen.blit(enemy["image"], (enemy["x"], enemy["y"]))
+    for enemy in enemies:                                                    # 적 (먼 순서대로)
+        img.paste(enemy["image"], (enemy["x"], enemy["y"]), enemy["image"])
 
-    # 조준점
-    pygame.draw.circle(screen, GREEN, (int(cross_x), int(cross_y)), int(r), 2)
+    draw = ImageDraw.Draw(img)
 
-    # 탄착점
-    for shot in shots:
-        pygame.draw.circle(screen, GREEN, (int(shot[0]), int(shot[1])), 2)
+    for sx, sy, _ in shots:                                                  # 탄착점
+        draw.ellipse(
+            (sx - 2, sy - 2, sx + 2, sy + 2),
+            fill=RED
+        )
+
+    draw.ellipse(                                                            # 조준점
+        (cross_x - r, cross_y - r, cross_x + r, cross_y + r),
+        outline=GREEN,
+        width=2
+    )
+
+    img.paste(                                                               # 플레이어
+        player_img,
+        (-140, 40),
+        player_img
+    )
+
+    return img

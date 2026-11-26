@@ -13,7 +13,7 @@ RADIUS_MIN = 3
 RADIUS_MAX = 25
 
 # 입력
-DOUBLE_TAP_TIME = 250
+DOUBLE_TAP_TIME = 0.25
 
 # 전투
 PART_MULT = {"head": 100, "body": 1, "hat": 0}

@@ -15,7 +15,7 @@ def pick_shot_point(cross_x, cross_y, r):
 
 def hit_part(hit_x, hit_y, obj):
     img = obj["image"]
-    width, height = img.get_size()
+    width, height = img.size
     local_x = int(hit_x - obj["x"])
     local_y = int(hit_y - obj["y"])
 
@@ -24,7 +24,7 @@ def hit_part(hit_x, hit_y, obj):
         return None
 
     # 투명 픽셀?
-    if img.get_at((local_x, local_y)).a == 0:
+    if img.getpixel((local_x, local_y))[3] == 0:
         return None
 
     # 명중, 부위 판별

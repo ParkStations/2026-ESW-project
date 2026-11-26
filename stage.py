@@ -5,7 +5,7 @@ def spawn_enemies(current_phase, images):
     enemies = []
     i = 0
 
-    mob_name, count  = current_phase["mobs"]
+    mob_name, count = current_phase["mobs"]
     mob_data = MOB_TYPES[mob_name]
 
     for _ in range(count):
