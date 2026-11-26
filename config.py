@@ -1,6 +1,7 @@
 # 화면
 WIDTH = 240
 HEIGHT = 240
+FRAME_MS = 16 
 
 # 색상
 WHITE = (255, 255, 255)

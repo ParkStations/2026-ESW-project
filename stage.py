@@ -1,4 +1,4 @@
-from config import MOB_TYPES
+from config import MOB_TYPES, STAGES
 
 
 def spawn_enemies(current_phase, images):
@@ -26,3 +26,18 @@ def spawn_enemies(current_phase, images):
         )
 
     return enemies
+
+
+def advance_phase(stage, phase, images):
+    if phase < len(STAGES[stage]) - 1:            # 다음 페이즈 O?
+        phase += 1
+        print("phase", phase + 1)
+    elif stage < len(STAGES) - 1:                 # 다음 스테이지 O?
+        stage += 1
+        phase = 0
+        print("stage", stage + 1)
+    else:                                         # 게임 끝
+        print("clear")
+        return stage, phase, [], "clear"
+
+    return stage, phase, spawn_enemies(STAGES[stage][phase], images), "playing"

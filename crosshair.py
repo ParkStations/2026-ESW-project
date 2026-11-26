@@ -1,17 +1,40 @@
 import random
-from config import WIDTH, HEIGHT, GUNS, RADIUS_MIN, RADIUS_MAX
+from config import WIDTH, HEIGHT, GUNS, RADIUS_MIN, RADIUS_MAX, DOUBLE_TAP_TIME
+
+
+def is_dash(moving, dash, just_pressed, now, last):
+    if not moving:
+        return False
+
+    if dash:
+        return True
+
+    for k in ("up", "left", "down", "right"):
+        if k in just_pressed:
+            double_tap = (last["key"] == k and now - last["time"] <= DOUBLE_TAP_TIME)
+
+            if double_tap:
+                last["key"] = None
+                last["time"] = 0
+            else:
+                last["key"] = k
+                last["time"] = now
+
+            return double_tap
+
+    return False
 
 
 def control_crosshair(dash, pressed, cross_x, cross_y):
     speed_moving = 1.2 if dash else 0.7
 
-    if "w" in pressed:
+    if "up" in pressed:
         cross_y -= speed_moving
-    if "a" in pressed:
+    if "left" in pressed:
         cross_x -= speed_moving
-    if "s" in pressed:
+    if "down" in pressed:
         cross_y += speed_moving
-    if "d" in pressed:
+    if "right" in pressed:
         cross_x += speed_moving
 
     return cross_x, cross_y
@@ -19,7 +42,6 @@ def control_crosshair(dash, pressed, cross_x, cross_y):
 
 def wobble(cross_x, cross_y, wobble_vx, wobble_vy, wobble_ay):
     if wobble_vy <= -0.9 or wobble_vy >= 0.9:
-#    if wobble_vy <= -0.5 or wobble_vy >= 0.5:
         wobble_ay *= -1
     wobble_vy += wobble_ay
     cross_y += wobble_vy
@@ -51,7 +73,6 @@ def update_radius(radius, is_in_cover, current_gun, fired, moving, dash):
             radius += 0.03
         else:
             radius -= 0.02 + 0.48 * (radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)
-#            radius -= 0.03 + 0.27 * (radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)
 
     radius = max(RADIUS_MIN, min(radius, RADIUS_MAX))
 

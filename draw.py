@@ -19,8 +19,10 @@ def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
     draw.ellipse(                                                            # 조준점
         (cross_x - r, cross_y - r, cross_x + r, cross_y + r),
         outline=GREEN,
-        width=2
+        width=1
     )
+    draw.line([(cross_x - r, cross_y), (cross_x + r, cross_y)], fill=GREEN, width=1)
+    draw.line([(cross_x, cross_y - r), (cross_x, cross_y + r)], fill=GREEN, width=1)
 
     img.paste(                                                               # 플레이어
         player_img,

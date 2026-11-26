@@ -2,11 +2,11 @@ from config import GUNS
 
 
 def switch_gun(holding, inventory_size, just_pressed, reload_timer):
-    if "a" in just_pressed:
+    if "left" in just_pressed:
         holding = (holding - 1) % inventory_size
         reload_timer = 0
         print("총 교체", holding)
-    elif "d" in just_pressed:
+    elif "right" in just_pressed:
         holding = (holding + 1) % inventory_size
         reload_timer = 0
         print("총 교체", holding)

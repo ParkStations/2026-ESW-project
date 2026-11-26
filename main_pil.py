@@ -1,21 +1,19 @@
 import time
-import tkinter as tk
+import pc_io
 
-from config import GUNS, STAGES
-from input_handler import is_dash
-from crosshair import control_crosshair, wobble, limit_position, update_radius
+from pc_io import pressed, just_pressed
+from PIL import Image
+from config import GUNS, STAGES, WIDTH, HEIGHT
+from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, enemy_attack
 from draw import draw_all
-from stage import spawn_enemies
+from stage import spawn_enemies, advance_phase
 
-WIDTH, HEIGHT = 240, 240
-SCALE = 2                                    # PC 환경에서 확대
-FRAME_MS = 16                                # 약 60fps
+# 고정 값
+FRAME_MS = 16                                                         # 약 60fps
 
-root = tk.Tk()
-root.title("WANTED")
-
+# 이미지 불러오기
 background = Image.open('./assets/images/sunset.png').convert("RGBA")
 background = background.resize((WIDTH, HEIGHT))
 
@@ -25,39 +23,21 @@ PLAYER_IDLE = PLAYER_IDLE.resize((288, 384), Image.LANCZOS)
 ENEMY = Image.open('./assets/images/enemy_normal_idle.png').convert("RGBA")
 ENEMY = ENEMY.resize((120, 180), Image.LANCZOS)
 
-IMAGES = {"enemy_normal": ENEMY}
+IMAGES = {"enemy_normal": ENEMY}                # MOB_TYPES의 "image" 이름과 연결
 
-label = tk.Label(root)
-label.pack()
+# 게임 상태 (바뀌는 값)
+state = "playing"                               # playing / gameover / clear
+player_hp = 100
 
-# 입력 상태
-pressed = set()                              # 지금 눌려 있는 키
-just_pressed = set()                         # 이번 프레임에 새로 눌린 키
-
-def on_key_press(event):
-    key = event.keysym.lower()
-    if key not in pressed:                   # 키 반복(auto-repeat) 무시
-        just_pressed.add(key)
-    pressed.add(key)
-
-def on_key_release(event):
-    pressed.discard(event.keysym.lower())
-
-root.bind("<KeyPress>", on_key_press)
-root.bind("<KeyRelease>", on_key_release)
-
-last = {"key": None, "time": 0}
-moving = False
-dash = False
-
-# 상태
+# 조준점
 x, y = 120.0, 120.0
 r = 15
-# wobble_vx, wobble_vy, wobble_ay = 0, 0, 0.01
 wobble_vx, wobble_vy, wobble_ay = 0, 0, 0.03
+moving = False
+dash = False
+last = {"key": None, "time": 0}                 # 대시 더블탭 기록
 
-player_hp = 10
-
+# 총
 inventory = [
     {"id": "Cattleman", "ammo": GUNS["Cattleman"]["max_ammo"]},
     {"id": "Ranger", "ammo": GUNS["Ranger"]["max_ammo"]},
@@ -65,18 +45,17 @@ inventory = [
 ]
 holding = 0
 current_gun = inventory[holding]
-
 fire_cooldown = 0
 reload_timer = 0
 fired = False
-
 shots = []
 
+# 적 / 스테이지
 stage = 0
 phase = 0
 enemies = spawn_enemies(STAGES[stage][phase], IMAGES)
-state = "playing"
 
+# 시간
 last_time = time.perf_counter()
 
 def frame():
@@ -88,7 +67,7 @@ def frame():
     last_time = now
 
     if state == "playing":
-        is_in_cover = "m" in pressed
+        is_in_cover = "B" in pressed
 
         if is_in_cover:
             holding, reload_timer = switch_gun(holding, len(inventory), just_pressed, reload_timer)
@@ -96,7 +75,7 @@ def frame():
             reload_timer = reload_gun(current_gun, reload_timer, dt)
         else:
             # 조준점 이동 및 흔들림
-            moving = bool({"w", "a", "s", "d"} & pressed)
+            moving = bool({"up", "left", "down", "right"} & pressed)
             dash = is_dash(moving, dash, just_pressed, now, last)
 
             x, y = control_crosshair(dash, pressed, x, y)
@@ -104,7 +83,7 @@ def frame():
             x, y = limit_position(x, y)
 
             # 발사 처리
-            fire_pressed = "k" in just_pressed
+            fire_pressed = "A" in just_pressed
             fire_cooldown = max(0, fire_cooldown - dt)
             fired = can_fire(fire_pressed, fire_cooldown, current_gun["ammo"], is_in_cover)
 
@@ -113,9 +92,6 @@ def frame():
 
             if fire_pressed and current_gun["ammo"] <= 0:
                 print("딸깍")
-
-            # 반지름 변화
-#            r = update_radius(r, current_gun, fired, moving, dash)
 
             # 탄착점 및 적 리스트 갱신
             shots = update_shots(shots)
@@ -127,41 +103,28 @@ def frame():
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
 
+        # 이번 프레임에 눌린 목록 초기화
+        just_pressed.clear()
+
         # 승패 판정
         if player_hp <= 0:
             state = "gameover"
             print(state)
 
         elif len(enemies) == 0:
-            if phase < len(STAGES[stage]) - 1:                        # 다음 페이즈 O?
-                phase += 1
-                enemies = spawn_enemies(STAGES[stage][phase], IMAGES)
-                print("phase", phase + 1)
-            elif stage < len(STAGES) - 1:                             # 다음 스테이지 O?
-                stage += 1
-                phase = 0
-                enemies = spawn_enemies(STAGES[stage][phase], IMAGES)
-                print("stage", stage + 1)
-            else:                                                     # 게임 클리어
-                state = "clear"
-                print(state)
+            stage, phase, enemies, state = advance_phase(stage, phase, IMAGES)
 
     elif state in ("gameover", "clear"):
-        if "return" in just_pressed:
-            root.destroy()
+        if "start" in just_pressed:
+            pc_io.close()
             return
 
-    # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
+    # 화면 생성 및 출력 (배경 → 적 → 조준점 → 탄착점)
     img = draw_all(background, PLAYER_IDLE, enemies, x, y, r, shots)
+    pc_io.show(img)
 
-    img = img.resize((WIDTH * SCALE, HEIGHT * SCALE), Image.NEAREST)  # img 크기 재설정
-    photo = ImageTk.PhotoImage(img)                                   # Tk 호환 이미지(photo)로 변환
-
-    label.configure(image=photo)                                      # 화면 출력
-    label.image = photo                                               # 참조 유지(없으면 이미지가 사라짐)
-
-    just_pressed.clear()                                              # 이번 프레임 처리가 끝났으니 비움
-    root.after(FRAME_MS, frame)                                       # 다음 프레임 예약
+    # 다음 프레임 예약
+    pc_io.after(FRAME_MS, frame)
 
 frame()
-root.mainloop()
+pc_io.run()
