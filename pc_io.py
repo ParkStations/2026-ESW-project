@@ -1,10 +1,10 @@
 import tkinter as tk
+import winsound
 from PIL import Image, ImageTk
 
 SCALE = 2                                    # PC 창에서만 확대해서 보기
 
-# 키보드 대응표 (PC)
-KEY_MAP = {
+KEY_MAP = {                                  # 키보드 대응표 (PC)
     "w": "up", "a": "left", "s": "down", "d": "right",
     "k": "A", "m": "B", "return": "start",
 }
@@ -16,6 +16,8 @@ root = tk.Tk()
 root.title("WANTED")
 label = tk.Label(root)
 label.pack()
+
+SOUNDS = {"reload": "reload.wav", "cylinder": "cylinder.wav", "fire": "fire.wav", "dryfire": "dryfire.wav"}
 
 
 def _on_key_press(event):
@@ -54,3 +56,7 @@ def run():
 
 def close():
     root.destroy()
+
+def play(name):
+    path = "./assets/sounds/" + SOUNDS[name]
+    winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)

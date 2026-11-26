@@ -18,7 +18,7 @@ def reload_gun(current_gun, reload_timer, dt):
     gun = GUNS[current_gun["id"]]
 
     if current_gun["ammo"] >= gun["max_ammo"]:
-        return 0
+        return 0, False
 
     reload_timer += dt
 
@@ -30,9 +30,9 @@ def reload_gun(current_gun, reload_timer, dt):
             current_gun["ammo"] += 1
             print("장전")
 
-        return 0
+        return 0, True
 
-    return reload_timer
+    return reload_timer, False
 
 
 def can_fire(fire_pressed, fire_cooldown, ammo, is_in_cover):

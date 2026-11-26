@@ -1,4 +1,4 @@
-from PIL import ImageDraw
+from PIL import ImageDraw, ImageEnhance
 from config import GREEN, RED
 
 
@@ -12,7 +12,7 @@ def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
 
     for sx, sy, _ in shots:                                                  # 탄착점
         draw.ellipse(
-            (sx - 2, sy - 2, sx + 2, sy + 2),
+            (sx - 1, sy - 1, sx + 1, sy + 1),
             fill=RED
         )
 
@@ -21,13 +21,23 @@ def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
         outline=GREEN,
         width=1
     )
-    draw.line([(cross_x - r, cross_y), (cross_x + r, cross_y)], fill=GREEN, width=1)
-    draw.line([(cross_x, cross_y - r), (cross_x, cross_y + r)], fill=GREEN, width=1)
+    draw.point((cross_x, cross_y), fill=GREEN)
 
     img.paste(                                                               # 플레이어
         player_img,
         (-140, 40),
         player_img
     )
+
+    return img
+
+
+def apply_grayscale(img, hp, max_hp):
+    # 체력 비율 계산 (0.0 ~ 1.0)
+    ratio = max(0, min(1, hp / max_hp))
+
+    # 화면의 채도 조절
+    enhancer = ImageEnhance.Color(img)
+    img = enhancer.enhance(ratio)
 
     return img
