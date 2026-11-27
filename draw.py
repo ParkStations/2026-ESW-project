@@ -1,5 +1,5 @@
 from PIL import ImageDraw, ImageEnhance
-from config import GREEN, RED
+from config import GREEN, RED, WHITE
 
 
 def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
@@ -13,7 +13,7 @@ def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
     for sx, sy, _ in shots:                                                  # 탄착점
         draw.ellipse(
             (sx - 1, sy - 1, sx + 1, sy + 1),
-            fill=RED
+            fill=WHITE
         )
 
     draw.ellipse(                                                            # 조준점

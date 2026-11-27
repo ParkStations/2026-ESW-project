@@ -26,7 +26,7 @@ IMAGES = {"enemy_normal": ENEMY}                # MOB_TYPES의 "image" 이름과
 # 게임 상태 (바뀌는 값)
 state = "playing"                               # playing / gameover / clear
 max_hp = 20
-player_hp = 20
+player_hp = 7
 
 # 조준점
 x, y = 120.0, 120.0

@@ -2,6 +2,7 @@ import time
 import board
 import digitalio
 from adafruit_rgb_display import st7789
+from PIL import ImageChops
 
 # ───────── 버튼 대응표 (pin_test 결과에 맞춰 수정) ─────────
 PIN_MAP = {
@@ -23,13 +24,15 @@ for _name, _pin in PIN_MAP.items():
     _b.switch_to_input(pull=digitalio.Pull.UP)
     _buttons[_name] = _b
 
+_prev = None
+
 # ───────── 디스플레이 ─────────
 _cs = digitalio.DigitalInOut(board.CE0)
 _dc = digitalio.DigitalInOut(board.D25)
 _rst = digitalio.DigitalInOut(board.D24)
 
 _disp = st7789.ST7789(
-    board.SPI(), height=240, y_offset=80, rotation=180,
+    board.SPI(), height=240, y_offset=80, rotation=0,
     cs=_cs, dc=_dc, rst=_rst, baudrate=24000000,
 )
 
@@ -50,7 +53,19 @@ def _poll():
 
 
 def show(img):
-    _disp.image(img.convert("RGB"))               # 확대 없이 240x240 그대로
+    global _prev
+    img = img.convert("RGB").rotate(180)       # 회전은 여기서 직접
+
+    if _prev is None:
+        _disp.image(img)                                   # 첫 프레임은 전체 전송
+    else:
+        box = ImageChops.difference(_prev, img).getbbox()  # 달라진 곳의 사각형
+        if box is None:
+            return                                         # 바뀐 게 없으면 보내지 않음
+        left, top, right, bottom = box
+        _disp.image(img.crop(box), x=left, y=top)          # 그 부분만 전송
+
+    _prev = img
 
 
 def after(ms, func):
