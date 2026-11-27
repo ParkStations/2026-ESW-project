@@ -48,7 +48,7 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
 
         if part:
             enemy["hp"] -= gun["damage"] * PART_MULT.get(part, 0)
-            enemy["flash"] = 0.3
+            enemy["flash"] = 0.1
             print(part, "hp:", enemy["hp"])
             break
 

@@ -22,6 +22,7 @@ def spawn_enemies(current_phase, images):
             "attack_damage": mob_data["attack_damage"],
             "attack_accuracy": mob_data["attack_accuracy"],
             "attack_timer": current_phase["first_attack_delay"],
+            "flash": 0
         }
         )
 

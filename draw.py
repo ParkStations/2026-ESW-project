@@ -6,7 +6,7 @@ def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
     img = background.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
 
     for enemy in enemies:                                                    # 적 (먼 순서대로 적>탄착점>조준점>플레이어)
-        if enemy["flash"] >= 0:
+        if enemy["flash"] > 0:
             continue
         img.paste(enemy["image"], (enemy["x"], enemy["y"]), enemy["image"])
 
