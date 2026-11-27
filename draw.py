@@ -1,16 +1,18 @@
 from PIL import ImageDraw, ImageEnhance
-from config import GREEN, RED, WHITE
+from config import GREEN, RED, WHITE, WIDTH, HEIGHT, background, PLAYER_IDLE, ENEMY, CYLINDERS
 
 
-def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
+def draw_all(enemies, cross_x, cross_y, r, shots, current_gun):
     img = background.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
+
+    draw = ImageDraw.Draw(img)
 
     for enemy in enemies:                                                    # 적 (먼 순서대로 적>탄착점>조준점>플레이어)
         if enemy["flash"] > 0:
             continue
-        img.paste(enemy["image"], (enemy["x"], enemy["y"]), enemy["image"])
+        img.paste(ENEMY[enemy["name"]], (enemy["x"], enemy["y"]), ENEMY[enemy["name"]])
 
-    draw = ImageDraw.Draw(img)
+#    draw = ImageDraw.Draw(img)
 
     for sx, sy, _ in shots:                                                  # 탄착점
         draw.ellipse(
@@ -25,11 +27,9 @@ def draw_all(background, player_img, enemies, cross_x, cross_y, r, shots):
     )
     draw.point((cross_x, cross_y), fill=GREEN)
 
-    img.paste(                                                               # 플레이어
-        player_img,
-        (-140, 40),
-        player_img
-    )
+#    img.paste(player_img, (-140, 40), player_img)                            # 플레이어
+
+    img.paste(CYLINDERS[current_gun["ammo"]], (190, 190), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
 
     return img
 

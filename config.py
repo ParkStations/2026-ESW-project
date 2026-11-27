@@ -1,3 +1,5 @@
+from PIL import Image
+
 # 화면
 WIDTH = 240
 HEIGHT = 240
@@ -20,7 +22,7 @@ DOUBLE_TAP_TIME = 0.25
 PART_MULT = {"head": 100, "body": 1, "hat": 0}
 
 GUNS = {
-    "Schofield": {
+    "Schofield": {            # S&W M3
         "name": "Schofield",
         "damage": 3,          # 위력
         "max_ammo": 6,        # 장탄수
@@ -28,7 +30,7 @@ GUNS = {
         "fire_interval": 0.3, # 발사 간격(초)
         "reload_time": 1.5,   # 장전 시간(초)
     },
-    "Cattleman": {
+    "Cattleman": {            # Colt Single Action Army
         "name": "Cattleman",
         "damage": 4,
         "max_ammo": 6,
@@ -36,41 +38,41 @@ GUNS = {
         "fire_interval": 0.5,
         "reload_time": 0.4,
     },
-    "Ranger": {
+    "Ranger": {               # Colt Walker
         "name": "Ranger",
         "damage": 7,
-        "max_ammo": 5,
+        "max_ammo": 6,
         "bloom": 10,
         "fire_interval": 0.8,
-        "reload_time": 0.8,
+        "reload_time": 0.9,
     },
 }
 
 # 적 종류
 MOB_TYPES = {
     "weak": {
-        "image": "enemy_normal",
+#        "image": "enemy_normal",
+        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},   # (왼, 오른, 위, 아래)
         "hp": 1,
         "attack_interval": 3.0,
         "attack_damage": 1,
         "attack_accuracy": 0.4,
-        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},   # (왼, 오른, 위, 아래)
     },
     "mid": {
-        "image": "enemy_normal",
+#        "image": "enemy_normal",
+        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},
         "hp": 5,
         "attack_interval": 2.0,
         "attack_damage": 1,
         "attack_accuracy": 0.5,
-        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},
     },
     "strong": {
-        "image": "enemy_normal",
+#        "image": "enemy_normal",
+        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},
         "hp": 7,
         "attack_interval": 1.0,
         "attack_damage": 1,
         "attack_accuracy": 0.6,
-        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},
     },
 }
 
@@ -98,3 +100,23 @@ STAGES = [
         {"mobs": ("strong", 1), "positions": [(60, 50)], "first_attack_delay": 10.0}                    # boss
     ]
 ]
+
+# 이미지 불러오기
+HOME = Image.open('./assets/images/home.png').convert("RGBA")
+HOME = HOME.resize((WIDTH, HEIGHT))
+
+background = Image.open('./assets/images/sunset.png').convert("RGBA")
+background = background.resize((WIDTH, HEIGHT))
+
+PLAYER_IDLE = Image.open('./assets/images/player_idle.png').convert("RGBA")
+PLAYER_IDLE = PLAYER_IDLE.resize((288, 384), Image.LANCZOS)
+
+ENEMY = {}
+for name in ("weak", "mid", "strong"):
+    ENEMY[name] = Image.open('./assets/images/enemy_normal_idle.png').convert("RGBA")
+    ENEMY[name] = ENEMY[name].resize((120, 180), Image.LANCZOS)
+
+CYLINDERS = {}
+for n in range(7):
+    CYLINDERS[n] = Image.open(f'./assets/images/Cylinder_{n}.png').convert("RGBA")
+    CYLINDERS[n] = CYLINDERS[n].resize((40, 40), Image.LANCZOS)

@@ -1,7 +1,8 @@
 from config import MOB_TYPES, STAGES
 
 
-def spawn_enemies(current_phase, images):
+#def spawn_enemies(current_phase, images):
+def spawn_enemies(current_phase):
     enemies = []
     i = 0
 
@@ -13,23 +14,23 @@ def spawn_enemies(current_phase, images):
         i += 1
 
         enemies.append(
-        {
-            "image": images[mob_data["image"]],
-            "x": x, "y": y,
-            "hp": mob_data["hp"],
-            "zones": mob_data["zones"],
-            "attack_interval": mob_data["attack_interval"],
-            "attack_damage": mob_data["attack_damage"],
-            "attack_accuracy": mob_data["attack_accuracy"],
-            "attack_timer": current_phase["first_attack_delay"],
-            "flash": 0
-        }
+            {
+                "name": mob_name,
+#               "image": images[mob_data["image"]],
+                "x": x, "y": y,
+                "zones": mob_data["zones"],
+                "hp": mob_data["hp"], "condition": None, "flash": 0,
+                "attack_interval": mob_data["attack_interval"],
+                "attack_damage": mob_data["attack_damage"],
+                "attack_accuracy": mob_data["attack_accuracy"],
+                "attack_timer": current_phase["first_attack_delay"]
+            }
         )
 
     return enemies
 
 
-def advance_phase(stage, phase, images):
+def advance_phase(stage, phase):
     if phase < len(STAGES[stage]) - 1:            # 다음 페이즈 O?
         phase += 1
         print("phase", phase + 1)
@@ -41,4 +42,4 @@ def advance_phase(stage, phase, images):
         print("clear")
         return stage, phase, [], "clear"
 
-    return stage, phase, spawn_enemies(STAGES[stage][phase], images), "playing"
+    return stage, phase, spawn_enemies(STAGES[stage][phase]), "playing"

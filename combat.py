@@ -1,5 +1,5 @@
 import random
-from config import GUNS, PART_MULT
+from config import GUNS, PART_MULT, ENEMY
 
 
 def pick_shot_point(cross_x, cross_y, r):
@@ -13,11 +13,11 @@ def pick_shot_point(cross_x, cross_y, r):
     return cross_x + dx, cross_y + dy
 
 
-def hit_part(hit_x, hit_y, obj):
-    img = obj["image"]
+def hit_part(hit_x, hit_y, enemy):
+    img = ENEMY[enemy["name"]]
     width, height = img.size
-    local_x = int(hit_x - obj["x"])
-    local_y = int(hit_y - obj["y"])
+    local_x = int(hit_x - enemy["x"])
+    local_y = int(hit_y - enemy["y"])
 
     # 이미지 밖?
     if not (0 <= local_x < width and 0 <= local_y < height):
@@ -28,7 +28,7 @@ def hit_part(hit_x, hit_y, obj):
         return None
 
     # 명중, 부위 판별
-    for body_part, (left, right, top, bottom) in obj["zones"].items():
+    for body_part, (left, right, top, bottom) in enemy["zones"].items():
         if width * left <= local_x < width * right and height * top <= local_y < height * bottom:
             return body_part
 
@@ -68,12 +68,17 @@ def update_enemies(enemies, dt):
     return [enemy for enemy in enemies if enemy["hp"] > 0]
 
 
-def enemy_attack(enemies, player_hp, dt):
+def enemy_attack(enemies, player_hp, dt, is_in_cover):
     for enemy in enemies:
         enemy["attack_timer"] -= dt
 
         if enemy["attack_timer"] <= 0:
-            if random.random() < enemy["attack_accuracy"]:
+            if is_in_cover:
+                accuracy = enemy["attack_accuracy"] / 3
+            else:
+                accuracy = enemy["attack_accuracy"]
+
+            if random.random() < accuracy:
                 player_hp -= enemy["attack_damage"]
                 print("적 공격 성공! hp:", player_hp)
             else:
