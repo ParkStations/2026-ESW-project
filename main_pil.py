@@ -1,7 +1,13 @@
-import time
-import pc_io
+import pi_io as io
+#import pc_io as io
 
+<<<<<<< Updated upstream
 from pc_io import pressed, just_pressed
+=======
+
+import time
+from io import pressed, just_pressed
+>>>>>>> Stashed changes
 from PIL import Image
 from config import GUNS, STAGES, WIDTH, HEIGHT
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
@@ -87,11 +93,19 @@ def frame():
             fire_cooldown = max(0, fire_cooldown - dt)
             fired = can_fire(fire_pressed, fire_cooldown, current_gun["ammo"], is_in_cover)
 
+<<<<<<< Updated upstream
             if fired:
                 fire_cooldown = fire_shot(x, y, r, current_gun, enemies, shots)
 
             if fire_pressed and current_gun["ammo"] <= 0:
                 print("딸깍")
+=======
+            if fire_pressed and current_gun["ammo"] <= 0:
+                print("딸깍")
+
+            if fired:
+                fire_cooldown = fire_shot(x, y, r, current_gun, enemies, shots)
+>>>>>>> Stashed changes
 
             # 탄착점 및 적 리스트 갱신
             shots = update_shots(shots)
@@ -116,15 +130,21 @@ def frame():
 
     elif state in ("gameover", "clear"):
         if "start" in just_pressed:
-            pc_io.close()
+            io.close()
             return
 
     # 화면 생성 및 출력 (배경 → 적 → 조준점 → 탄착점)
     img = draw_all(background, PLAYER_IDLE, enemies, x, y, r, shots)
+<<<<<<< Updated upstream
     pc_io.show(img)
+=======
+    img = apply_grayscale(img, player_hp, 30)
+
+    io.show(img)
+>>>>>>> Stashed changes
 
     # 다음 프레임 예약
-    pc_io.after(FRAME_MS, frame)
+    io.after(FRAME_MS, frame)
 
 frame()
-pc_io.run()
+io.run()
