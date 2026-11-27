@@ -1,13 +1,12 @@
-import pi_io as io
-#import pc_io as io
+#import pi_io as io
+import pc_io as io
 
 import time
-#from io import pressed, just_pressed
 from PIL import Image
 from config import GUNS, STAGES, WIDTH, HEIGHT, FRAME_MS
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
-from combat import fire_shot, update_shots, enemy_attack
+from combat import fire_shot, update_shots, update_enemies, enemy_attack
 from draw import draw_all, apply_grayscale
 from stage import spawn_enemies, advance_phase
 
@@ -26,7 +25,7 @@ IMAGES = {"enemy_normal": ENEMY}                # MOB_TYPES의 "image" 이름과
 # 게임 상태 (바뀌는 값)
 state = "playing"                               # playing / gameover / clear
 max_hp = 20
-player_hp = 7
+player_hp = 20
 
 # 조준점
 x, y = 120.0, 120.0
@@ -95,12 +94,12 @@ def frame():
             if fired:
                 fire_cooldown = fire_shot(x, y, r, current_gun, enemies, shots)
 
-            # 탄착점 및 적 리스트 갱신
-            shots = update_shots(shots)
-            enemies = [e for e in enemies if e["hp"] > 0]
-
             # 적 공격 (엄폐 중에도 계속)
             player_hp = enemy_attack(enemies, player_hp, dt)
+
+        # 탄착점 및 적 리스트 갱신
+            shots = update_shots(shots)
+            enemies = update_enemies(enemies, dt)
 
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)

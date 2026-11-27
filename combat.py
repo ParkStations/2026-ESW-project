@@ -48,6 +48,7 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
 
         if part:
             enemy["hp"] -= gun["damage"] * PART_MULT.get(part, 0)
+            enemy["flash"] = 0.3
             print(part, "hp:", enemy["hp"])
             break
 
@@ -59,6 +60,12 @@ def update_shots(shots):
         shot[2] -= 1
 
     return [shot for shot in shots if shot[2] > 0]
+
+def update_enemies(enemies, dt):
+    for enemy in enemies:
+        enemy["flash"] = max(0, enemy.get("flash", 0) - dt)
+
+    return [enemy for enemy in enemies if enemy["hp"] > 0]
 
 
 def enemy_attack(enemies, player_hp, dt):
