@@ -1,4 +1,4 @@
-from PIL import ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw, ImageEnhance
 from config import GREEN, RED, WHITE, WIDTH, HEIGHT, background, PLAYER_IDLE, ENEMY, CYLINDERS
 
 
@@ -43,3 +43,8 @@ def apply_grayscale(img, hp, max_hp):
     img = enhancer.enhance(ratio)
 
     return img
+
+
+def fade(img, alpha):
+    black = Image.new("RGB", img.size, "black")
+    return Image.blend(black, img.convert("RGB"), alpha)

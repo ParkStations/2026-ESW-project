@@ -1,5 +1,5 @@
-#import pi_io as io
-import pc_io as io
+import pi_io as io
+#import pc_io as io
 
 import time
 #from PIL import Image
@@ -7,7 +7,7 @@ from config import GUNS, STAGES, FRAME_MS, HOME
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
-from draw import draw_all, apply_grayscale
+from draw import draw_all, apply_grayscale, fade
 from stage import spawn_enemies, advance_phase
 
 # IMAGES = {"enemy_normal": ENEMY}                # MOB_TYPES의 "image" 이름과 연결
@@ -17,6 +17,7 @@ state = "home"                                    # home / playing / gameover / 
 mode = None
 max_hp = 20
 player_hp = 20
+load_timer = 0
 
 # 조준점
 x, y = 120.0, 120.0
@@ -51,7 +52,7 @@ enemies = spawn_enemies(STAGES[stage][phase])
 last_time = time.perf_counter()
 
 def frame():
-    global reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
+    global load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
 
     # 시간
     now = time.perf_counter()
@@ -63,10 +64,22 @@ def frame():
 
         if "A" in pressed:
             mode = "story"
-            state = "playing"
+            state = "loading"
         elif "B" in pressed:
             mode = "story"
+            state = "loading"
+
+    elif state == "loading":
+        load_timer += dt
+
+        img = draw_all(enemies, x, y, r, shots, current_gun)
+        img = apply_grayscale(img, player_hp, max_hp)
+
+        if load_timer >= 1.0:
             state = "playing"
+            load_timer = 0
+        else:
+            img = fade(img, load_timer)
 
     elif state == "playing":
         is_in_cover = "B" in pressed
@@ -96,17 +109,14 @@ def frame():
                 fire_cooldown = fire_shot(x, y, r, current_gun, enemies, shots)
 
         # 탄착점 및 적 리스트 갱신
-            shots = update_shots(shots)
-            enemies = update_enemies(enemies, dt)
+        shots = update_shots(shots)
+        enemies = update_enemies(enemies, dt)
 
         # 적 공격 (엄폐 중에도 계속)
         player_hp = enemy_attack(enemies, player_hp, dt, is_in_cover)
 
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
-
-        # 이번 프레임에 눌린 목록 초기화
-        just_pressed.clear()
 
         # 승패 판정
         if player_hp <= 0:
@@ -124,6 +134,9 @@ def frame():
         if "start" in just_pressed:
             io.close()
             return
+
+    # 이번 프레임에 눌린 목록 초기화
+    just_pressed.clear()
 
     # 화면 출력
     io.show(img)

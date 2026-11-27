@@ -42,4 +42,4 @@ def advance_phase(stage, phase):
         print("clear")
         return stage, phase, [], "clear"
 
-    return stage, phase, spawn_enemies(STAGES[stage][phase]), "playing"
+    return stage, phase, spawn_enemies(STAGES[stage][phase]), "loading"
