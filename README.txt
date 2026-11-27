@@ -4,6 +4,7 @@ git add .
 git commit -m "-설명-"
 git push origin no-pygame
 
+sudo shutdown -h now
 
 # 화면 출력 공간
 frame = tk.Label(root)
