@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw, ImageEnhance
-from config import GREEN, RED, WHITE, WIDTH, HEIGHT, background, PLAYER_IDLE, ENEMY, CYLINDERS
-
+from config import GREEN, RED, WHITE, WIDTH, HEIGHT
+from assets import background,PLAYER_IDLE, ENEMY, CYLINDERS
 
 def draw_all(enemies, cross_x, cross_y, r, shots, current_gun):
     img = background.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
@@ -27,7 +27,7 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun):
     )
     draw.point((cross_x, cross_y), fill=GREEN)
 
-#    img.paste(player_img, (-140, 40), player_img)                            # 플레이어
+#    img.paste(player_img, (-140, 40), player_img)                           # 플레이어
 
     img.paste(CYLINDERS[current_gun["ammo"]], (190, 190), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
 
@@ -47,4 +47,4 @@ def apply_grayscale(img, hp, max_hp):
 
 def fade(img, alpha):
     black = Image.new("RGB", img.size, "black")
-    return Image.blend(black, img.convert("RGB"), alpha)
+    return Image.blend(black, img.convert("RGB"), alpha)  # alpha = 0 검정

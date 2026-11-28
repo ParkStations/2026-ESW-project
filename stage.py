@@ -33,13 +33,15 @@ def spawn_enemies(current_phase):
 def advance_phase(stage, phase):
     if phase < len(STAGES[stage]) - 1:            # 다음 페이즈 O?
         phase += 1
+        state = "playing"
         print("phase", phase + 1)
     elif stage < len(STAGES) - 1:                 # 다음 스테이지 O?
         stage += 1
         phase = 0
+        state = "intermission"
         print("stage", stage + 1)
     else:                                         # 게임 끝
         print("clear")
         return stage, phase, [], "clear"
 
-    return stage, phase, spawn_enemies(STAGES[stage][phase]), "loading"
+    return stage, phase, spawn_enemies(STAGES[stage][phase]), state

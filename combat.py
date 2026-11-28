@@ -1,5 +1,6 @@
 import random
-from config import GUNS, PART_MULT, ENEMY
+from config import GUNS, PART_MULT
+from assets import ENEMY
 
 
 def pick_shot_point(cross_x, cross_y, r):

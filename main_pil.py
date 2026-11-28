@@ -1,9 +1,10 @@
-import pi_io as io
-#import pc_io as io
+#import pi_io as io
+import pc_io as io
 
 import time
 #from PIL import Image
-from config import GUNS, STAGES, FRAME_MS, HOME
+from config import GUNS, STAGES, FRAME_MS
+from assets import HOME
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
@@ -14,10 +15,12 @@ from stage import spawn_enemies, advance_phase
 
 # 게임 상태 (바뀌는 값)
 state = "home"                                    # home / playing / gameover / clear
-mode = None
+next_state = None
 max_hp = 20
 player_hp = 20
-load_timer = 0
+loading = False
+load_timer = 1.0
+fade_dir = 1
 
 # 조준점
 x, y = 120.0, 120.0
@@ -52,7 +55,7 @@ enemies = spawn_enemies(STAGES[stage][phase])
 last_time = time.perf_counter()
 
 def frame():
-    global load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
+    global next_state, img, fade_dir, loading, load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
 
     # 시간
     now = time.perf_counter()
@@ -63,23 +66,8 @@ def frame():
         img = HOME
 
         if "A" in pressed:
-            mode = "story"
-            state = "loading"
-        elif "B" in pressed:
-            mode = "story"
-            state = "loading"
-
-    elif state == "loading":
-        load_timer += dt
-
-        img = draw_all(enemies, x, y, r, shots, current_gun)
-        img = apply_grayscale(img, player_hp, max_hp)
-
-        if load_timer >= 1.0:
-            state = "playing"
-            load_timer = 0
-        else:
-            img = fade(img, load_timer)
+            next_state = "playing"
+            loading = True
 
     elif state == "playing":
         is_in_cover = "B" in pressed
@@ -124,7 +112,9 @@ def frame():
             print(state)
 
         elif len(enemies) == 0:
-            stage, phase, enemies, state = advance_phase(stage, phase)
+            loading = True
+            if load_timer <= 0.0:
+                stage, phase, enemies, next_state = advance_phase(stage, phase)
 
         # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
         img = draw_all(enemies, x, y, r, shots, current_gun)
@@ -134,9 +124,30 @@ def frame():
         if "start" in just_pressed:
             io.close()
             return
+    
+    elif state == "intermission":
+        pass
 
     # 이번 프레임에 눌린 목록 초기화
     just_pressed.clear()
+
+    # 로딩 화면
+    if loading:
+        if load_timer == 0.0:               # -> state
+            fade_dir = +1
+        elif load_timer == 1.0:             # state ->
+            fade_dir = -1
+
+        load_timer += dt * fade_dir
+
+        if load_timer >= 1.0:               # -> state
+            load_timer = 1.0
+            loading = False
+        elif load_timer <= 0:               # state ->
+            load_timer = 0.0
+            state = next_state
+
+        img = fade(img, load_timer)
 
     # 화면 출력
     io.show(img)

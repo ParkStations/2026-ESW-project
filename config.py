@@ -1,5 +1,3 @@
-from PIL import Image
-
 # 화면
 WIDTH = 240
 HEIGHT = 240
@@ -100,23 +98,3 @@ STAGES = [
         {"mobs": ("strong", 1), "positions": [(60, 50)], "first_attack_delay": 10.0}                    # boss
     ]
 ]
-
-# 이미지 불러오기
-HOME = Image.open('./assets/images/home.png').convert("RGBA")
-HOME = HOME.resize((WIDTH, HEIGHT))
-
-background = Image.open('./assets/images/sunset.png').convert("RGBA")
-background = background.resize((WIDTH, HEIGHT))
-
-PLAYER_IDLE = Image.open('./assets/images/player_idle.png').convert("RGBA")
-PLAYER_IDLE = PLAYER_IDLE.resize((288, 384), Image.LANCZOS)
-
-ENEMY = {}
-for name in ("weak", "mid", "strong"):
-    ENEMY[name] = Image.open('./assets/images/enemy_normal_idle.png').convert("RGBA")
-    ENEMY[name] = ENEMY[name].resize((120, 180), Image.LANCZOS)
-
-CYLINDERS = {}
-for n in range(7):
-    CYLINDERS[n] = Image.open(f'./assets/images/Cylinder_{n}.png').convert("RGBA")
-    CYLINDERS[n] = CYLINDERS[n].resize((40, 40), Image.LANCZOS)
