@@ -8,28 +8,18 @@ HOME = HOME.resize((WIDTH, HEIGHT))
 background = Image.open('./assets/images/sunset.png').convert("RGBA")
 background = background.resize((WIDTH, HEIGHT))
 
+INTERMISSION = Image.open('./assets/images/intermission.png').convert("RGBA")
+
 PLAYER_IDLE = Image.open('./assets/images/player_idle.png').convert("RGBA")
 PLAYER_IDLE = PLAYER_IDLE.resize((288, 384), Image.LANCZOS)
 
-ENEMY = {}
-for name in ("weak", "mid", "strong"):
-    ENEMY[name] = Image.open('./assets/images/enemy_normal_idle.png').convert("RGBA")
-    ENEMY[name] = ENEMY[name].resize((120, 180), Image.LANCZOS)
-
-#OUTLAW = {} # 2:5
-#for state in ("idle", "disarmed", "dead"):
-#    OUTLAW[state] = Image.open(f'./assets/images/outlaw_{state}.png').convert("RGBA")
-#    OUTLAW[state] = OUTLAW[state].resize((120, 180), Image.LANCZOS)
-
-#BANDIDO = {} # 2:5
-#for state in ("idle", "disarmed", "dead"):
-#    BANDIDO[state] = Image.open(f'./assets/images/BANDIDO_{state}.png').convert("RGBA")
-#    BANDIDO[state] = BANDIDO[state].resize((120, 180), Image.LANCZOS)
-
-#BRAVE = {} # 2:5
-#for state in ("idle", "disarmed", "dead"):
-#    BRAVE[state] = Image.open(f'./assets/images/BRAVE_{state}.png').convert("RGBA")
-#    BRAVE[state] = BRAVE[state].resize((120, 180), Image.LANCZOS)
+ENEMY = {} # 2:5
+for name in ("outlaw", "bandido", "brave"):
+    ENEMY[name] = {}
+    
+    for state in ("idle", "disarmed", "dead"):
+        ENEMY[name][state] = Image.open(f'./assets/images/{name}_{state}.png').convert("RGBA")
+        ENEMY[name][state] = ENEMY[name][state].resize((60, 150), Image.LANCZOS)
 
 CYLINDERS = {} # 1:1
 for n in range(7):

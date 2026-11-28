@@ -1,4 +1,22 @@
 from config import MOB_TYPES, STAGES
+import random
+
+
+def random_stage():
+    mob_name = random.choice(["outlaw", "bandido", "brave"])
+    count = random.randint(1, 3)
+
+    positions = [
+        (60, 50),
+        (10, 50),
+        (110, 50)
+    ]
+
+    return {
+        "mobs": (mob_name, count),
+        "positions": random.sample(positions, count),
+        "first_attack_delay": 3.0
+    }
 
 
 #def spawn_enemies(current_phase, images):
@@ -15,7 +33,7 @@ def spawn_enemies(current_phase):
 
         enemies.append(
             {
-                "name": mob_name,
+                "name": mob_name, "state": "idle",
 #               "image": images[mob_data["image"]],
                 "x": x, "y": y,
                 "zones": mob_data["zones"],
@@ -44,4 +62,4 @@ def advance_phase(stage, phase):
         print("clear")
         return stage, phase, [], "clear"
 
-    return stage, phase, spawn_enemies(STAGES[stage][phase]), state
+    return stage, phase, spawn_enemies(random_stage()), state

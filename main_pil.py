@@ -4,12 +4,12 @@ import pc_io as io
 import time
 #from PIL import Image
 from config import GUNS, STAGES, FRAME_MS
-from assets import HOME
+from assets import HOME, INTERMISSION
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
 from draw import draw_all, apply_grayscale, fade
-from stage import spawn_enemies, advance_phase
+from stage import spawn_enemies, advance_phase, random_stage
 
 # IMAGES = {"enemy_normal": ENEMY}                # MOB_TYPES의 "image" 이름과 연결
 
@@ -49,7 +49,7 @@ shots = []
 # 적 / 스테이지
 stage = 0
 phase = 0
-enemies = spawn_enemies(STAGES[stage][phase])
+enemies = spawn_enemies(random_stage())
 
 # 시간
 last_time = time.perf_counter()
@@ -126,7 +126,11 @@ def frame():
             return
     
     elif state == "intermission":
-        pass
+        img = INTERMISSION
+
+        if "A" in pressed:
+            next_state = "playing"
+            loading = True
 
     # 이번 프레임에 눌린 목록 초기화
     just_pressed.clear()
@@ -148,6 +152,15 @@ def frame():
             state = next_state
 
         img = fade(img, load_timer)
+        print(
+            "state:", state,
+            "stage:", stage,
+            "phase:", phase,
+            "enemies:", len(enemies),
+            "loading:", loading,
+            "timer:", round(load_timer, 2),
+            "fade_dir:", fade_dir
+        )
 
     # 화면 출력
     io.show(img)

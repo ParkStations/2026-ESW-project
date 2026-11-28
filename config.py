@@ -48,25 +48,25 @@ GUNS = {
 
 # 적 종류
 MOB_TYPES = {
-    "weak": {
+    "outlaw": {
 #        "image": "enemy_normal",
-        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},   # (왼, 오른, 위, 아래)
+        "zones": {"head": (0.38, 0.63, 0.08, 0.19), "arm": (0.02, 0.23, 0.21, 0.58)},   # (왼, 오른, 위, 아래)
         "hp": 1,
         "attack_interval": 3.0,
         "attack_damage": 1,
         "attack_accuracy": 0.4,
     },
-    "mid": {
+    "bandido": {
 #        "image": "enemy_normal",
-        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},
+        "zones": {"head": (0.38, 0.60, 0.07, 0.16), "arm": (0.03, 0.24, 0.19, 0.55)},
         "hp": 5,
         "attack_interval": 2.0,
         "attack_damage": 1,
         "attack_accuracy": 0.5,
     },
-    "strong": {
+    "brave": {
 #        "image": "enemy_normal",
-        "zones": {"head": (0.38, 0.63, 0.11, 0.23)},
+        "zones": {"head": (0.40, 0.62, 0.06, 0.15), "arm": (0.03, 0.24, 0.19, 0.55)},
         "hp": 7,
         "attack_interval": 1.0,
         "attack_damage": 1,
