@@ -52,7 +52,7 @@ def apply_grayscale(img, hp, max_hp):
 
     # 화면의 채도 조절
     enhancer = ImageEnhance.Color(img)
-    img = enhancer.enhance(ratio)
+    img = enhancer.enhance(max(0, ratio - 0.1) / 0.9)
 
     return img
 

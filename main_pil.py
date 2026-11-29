@@ -16,8 +16,8 @@ from stage import spawn_enemies, advance_phase, random_stage
 # 게임 상태 (바뀌는 값)
 state = "home"                                    # home / playing / gameover / clear
 next_state = None
-max_hp = 100
-player_hp = 100
+max_hp = 80
+player_hp = 80
 loading = False
 load_timer = 1.0
 fade_dir = 1
@@ -168,7 +168,6 @@ def frame():
 
     # 화면 출력
     io.show(img)
-    print(state)
 
     # 다음 프레임 예약
     io.after(FRAME_MS, frame)
