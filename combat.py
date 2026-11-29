@@ -16,7 +16,12 @@ def pick_shot_point(cross_x, cross_y, r):
 
 def hit_part(hit_x, hit_y, enemy):
     img = ENEMY[enemy["name"]][enemy["state"]]
+
+    w, h = img.size
+    img = img.resize((int(w*enemy["scale"]), int(h*enemy["scale"])))
+
     width, height = img.size
+    
     local_x = int(hit_x - enemy["x"])
     local_y = int(hit_y - enemy["y"])
 

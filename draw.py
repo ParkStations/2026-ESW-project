@@ -10,11 +10,13 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun):
     for enemy in enemies:                                                    # 적 (먼 순서대로 적>탄착점>조준점>플레이어)
         if enemy["flash"] > 0:
             continue
-        img.paste(
-            ENEMY[enemy["name"]][enemy["state"]],
-            (enemy["x"], enemy["y"]),
-            ENEMY[enemy["name"]][enemy["state"]]
-        )
+
+        enemy_img = ENEMY[enemy["name"]][enemy["state"]]
+        
+        w, h = enemy_img.size
+        enemy_img = enemy_img.resize((int(w*enemy["scale"]), int(h*enemy["scale"])))
+
+        img.paste(enemy_img, (enemy["x"], enemy["y"]), enemy_img)
 
 #    draw = ImageDraw.Draw(img)
 

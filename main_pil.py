@@ -16,8 +16,8 @@ from stage import spawn_enemies, advance_phase, random_stage
 # 게임 상태 (바뀌는 값)
 state = "home"                                    # home / playing / gameover / clear
 next_state = None
-max_hp = 20
-player_hp = 20
+max_hp = 50
+player_hp = 50
 loading = False
 load_timer = 1.0
 fade_dir = 1
@@ -49,13 +49,14 @@ shots = []
 # 적 / 스테이지
 stage = 0
 phase = 0
-enemies = spawn_enemies(random_stage())
+current_stage = random_stage()
+enemies = spawn_enemies(current_stage[phase], stage)
 
 # 시간
 last_time = time.perf_counter()
 
 def frame():
-    global next_state, img, fade_dir, loading, load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
+    global current_stage, next_state, img, fade_dir, loading, load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
 
     # 시간
     now = time.perf_counter()
@@ -114,7 +115,9 @@ def frame():
         elif len(enemies) == 0:
             loading = True
             if load_timer <= 0.0:
-                stage, phase, enemies, next_state = advance_phase(stage, phase)
+                stage, phase, enemies, current_stage, next_state = advance_phase(
+                    stage, phase, current_stage
+                )
 
         # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
         img = draw_all(enemies, x, y, r, shots, current_gun)

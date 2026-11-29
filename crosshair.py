@@ -72,7 +72,8 @@ def update_radius(radius, is_in_cover, current_gun, fired, moving, dash):
         elif moving:
             radius += 0.03
         else:
-            radius -= 0.02 + 0.48 * (radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)
+            radius -= 0.02 + GUNS[current_gun["id"]]["recovery"] * ((radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN))
+ #           radius -= 0.02 + 0.48 * (radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)
 
     radius = max(RADIUS_MIN, min(radius, RADIUS_MAX))
 

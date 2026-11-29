@@ -25,6 +25,7 @@ GUNS = {
         "damage": 3,          # 위력
         "max_ammo": 6,        # 장탄수
         "bloom": 5,           # 반동 (반지름 증가량)
+        "recovery": 0.9,      # 회복 (반지름 감소량)
         "fire_interval": 0.3, # 발사 간격(초)
         "reload_time": 1.5,   # 장전 시간(초)
     },
@@ -33,6 +34,7 @@ GUNS = {
         "damage": 4,
         "max_ammo": 6,
         "bloom": 6,
+        "recovery": 0.6,
         "fire_interval": 0.5,
         "reload_time": 0.4,
     },
@@ -41,6 +43,7 @@ GUNS = {
         "damage": 7,
         "max_ammo": 6,
         "bloom": 10,
+        "recovery": 0.5,
         "fire_interval": 0.8,
         "reload_time": 0.9,
     },
@@ -48,26 +51,35 @@ GUNS = {
 
 # 적 종류
 MOB_TYPES = {
-    "outlaw": {
+    "outlaw": {                                # 느린 공속, 높은 공격력
 #        "image": "enemy_normal",
-        "zones": {"head": (0.38, 0.63, 0.08, 0.19), "arm": (0.02, 0.23, 0.21, 0.58)},   # (왼, 오른, 위, 아래)
+        "zones": {
+            "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
+            "arm": (0.02, 0.23, 0.21, 0.58)
+        },
         "hp": 1,
         "attack_interval": 3.0,
-        "attack_damage": 1,
+        "attack_damage": 4,
         "attack_accuracy": 0.4,
     },
-    "bandido": {
+    "bandido": {                               # 밸런스
 #        "image": "enemy_normal",
-        "zones": {"head": (0.38, 0.60, 0.07, 0.16), "arm": (0.03, 0.24, 0.19, 0.55)},
-        "hp": 5,
+        "zones": {
+            "head": (0.38, 0.60, 0.07, 0.16),
+            "arm": (0.03, 0.24, 0.19, 0.55)
+        },
+        "hp": 1,
         "attack_interval": 2.0,
-        "attack_damage": 1,
+        "attack_damage": 2,
         "attack_accuracy": 0.5,
     },
-    "brave": {
+    "brave": {                                 # 빠른 공속, 낮은 공격력
 #        "image": "enemy_normal",
-        "zones": {"head": (0.40, 0.62, 0.06, 0.15), "arm": (0.03, 0.24, 0.19, 0.55)},
-        "hp": 7,
+        "zones": {
+            "head": (0.40, 0.62, 0.06, 0.15),
+            "arm": (0.03, 0.24, 0.19, 0.55)
+        },
+        "hp": 1,
         "attack_interval": 1.0,
         "attack_damage": 1,
         "attack_accuracy": 0.6,
