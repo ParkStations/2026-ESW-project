@@ -2,7 +2,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 from config import GREEN, RED, WHITE, WIDTH, HEIGHT
 from assets import background, PLAYER_IDLE, ENEMY, CYLINDERS
 
-def draw_all(enemies, cross_x, cross_y, r, shots, current_gun):
+def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
     img = background.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
 
     draw = ImageDraw.Draw(img)
@@ -26,14 +26,20 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun):
             fill=WHITE
         )
 
-    draw.ellipse(                                                            # 조준점
-        (cross_x - r, cross_y - r, cross_x + r, cross_y + r),
-        outline=GREEN,
-        width=1
-    )
-    draw.point((cross_x, cross_y), fill=GREEN)
+    if camera_y == 0:
+        draw.ellipse(                                                        # 조준점
+            (cross_x - r, cross_y - r, cross_x + r, cross_y + r),
+            outline=GREEN,
+            width=1
+        )
+        draw.point((cross_x, cross_y), fill=GREEN)
 
-#    img.paste(player_img, (-140, 40), player_img)                           # 플레이어
+    if enemies and "boss" in enemies[0]["name"]:
+        img.paste(PLAYER_IDLE, (-50, 60), PLAYER_IDLE)                           # 플레이어
+
+    img = img.crop(
+        (0, int(camera_y), WIDTH, HEIGHT + int(camera_y))                    # (왼, 위, 오, 아래)
+    )
 
     img.paste(CYLINDERS[current_gun["ammo"]], (190, 190), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
 

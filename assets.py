@@ -6,15 +6,15 @@ HOME = Image.open('./assets/images/home.png').convert("RGBA")
 HOME = HOME.resize((WIDTH, HEIGHT))
 
 background = Image.open('./assets/images/sunset.png').convert("RGBA")
-background = background.resize((WIDTH, HEIGHT))
+background = background.resize((WIDTH, 400))
 
 INTERMISSION = Image.open('./assets/images/intermission.png').convert("RGBA")
 
 PLAYER_IDLE = Image.open('./assets/images/player_idle.png').convert("RGBA")
-PLAYER_IDLE = PLAYER_IDLE.resize((288, 384), Image.LANCZOS)
+PLAYER_IDLE = PLAYER_IDLE.resize((140, 350), Image.LANCZOS)
 
 ENEMY = {} # 2:5
-for name in ("outlaw", "bandido", "brave"):
+for name in ("outlaw", "bandido", "brave", "outlaw_boss", "bandido_boss", "brave_boss"):
     ENEMY[name] = {}
     
     for state in ("idle", "disarmed", "dead"):

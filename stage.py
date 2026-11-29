@@ -20,7 +20,7 @@ def is_overlap(w, h, cx, cy, cw, ch, positions, scales):
 
 
 def random_phase(name):
-    count = random.randint(1, 3)
+    count = random.randint(1, 2)
     positions = []
     scales = []
 
@@ -54,7 +54,14 @@ def random_stage():
     for _ in range(3):
         STAGE.append(random_phase(mob_name))
 
-#    STAGE[3] = 보스
+    # STAGE[3] = 보스
+    bx, by = random.randint(90, 150), random.randint(20, 50)
+    STAGE.append({   
+        "mobs": (f"{mob_name}_boss", 1),
+        "positions": [(bx, by)],
+        "scales": [1.0],
+        "first_attack_delay": 10.0
+        })
 
     return STAGE
 
@@ -102,14 +109,18 @@ def spawn_enemies(current_phase, stage):
 
 def advance_phase(stage, phase, current_stage):
 
-    if phase < 2:
+    if phase < 3:
         phase += 1
+        state = "playing"
 
     else:
         stage += 1
         phase = 0
         current_stage = random_stage()
+        state = "intermission"
 
     enemies = spawn_enemies(current_stage[phase], stage)
 
-    return stage, phase, enemies, current_stage, "playing"
+    print("현재", stage, "-", phase)
+
+    return stage, phase, enemies, current_stage, state

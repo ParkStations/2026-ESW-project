@@ -1,5 +1,5 @@
-#import pi_io as io
-import pc_io as io
+import pi_io as io
+#import pc_io as io
 
 import time
 #from PIL import Image
@@ -16,8 +16,8 @@ from stage import spawn_enemies, advance_phase, random_stage
 # 게임 상태 (바뀌는 값)
 state = "home"                                    # home / playing / gameover / clear
 next_state = None
-max_hp = 50
-player_hp = 50
+max_hp = 100
+player_hp = 100
 loading = False
 load_timer = 1.0
 fade_dir = 1
@@ -26,6 +26,7 @@ fade_dir = 1
 x, y = 120.0, 120.0
 r = 15
 wobble_vx, wobble_vy, wobble_ay = 0, 0, 0.03
+camera_y = 0
 
 pressed = io.pressed
 just_pressed = io.just_pressed
@@ -56,7 +57,7 @@ enemies = spawn_enemies(current_stage[phase], stage)
 last_time = time.perf_counter()
 
 def frame():
-    global current_stage, next_state, img, fade_dir, loading, load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
+    global camera_y, current_stage, next_state, img, fade_dir, loading, load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
 
     # 시간
     now = time.perf_counter()
@@ -72,11 +73,20 @@ def frame():
 
     elif state == "playing":
         is_in_cover = "B" in pressed
+        camera_y = min(160, camera_y + 10) if is_in_cover else max(0, camera_y - 10)
 
-        if is_in_cover:
+        # 전환 중
+        if 0 < camera_y < 160:
+            moving = False
+            dash = False
+            fired = False
+            pass
+        # 은폐 중
+        elif is_in_cover:
             holding, reload_timer = switch_gun(holding, len(inventory), just_pressed, reload_timer)
             current_gun = inventory[holding]
             reload_timer = reload_gun(current_gun, reload_timer, dt)
+        # 교전 중
         else:
             # 조준점 이동 및 흔들림
             moving = bool({"up", "left", "down", "right"} & pressed)
@@ -114,13 +124,9 @@ def frame():
 
         elif len(enemies) == 0:
             loading = True
-            if load_timer <= 0.0:
-                stage, phase, enemies, current_stage, next_state = advance_phase(
-                    stage, phase, current_stage
-                )
 
         # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
-        img = draw_all(enemies, x, y, r, shots, current_gun)
+        img = draw_all(enemies, x, y, r, shots, current_gun, camera_y)
         img = apply_grayscale(img, player_hp, max_hp)
 
     elif state in ("gameover", "clear"):
@@ -152,21 +158,17 @@ def frame():
             loading = False
         elif load_timer <= 0:               # state ->
             load_timer = 0.0
+            if state == "playing":
+                stage, phase, enemies, current_stage, next_state = advance_phase(
+                    stage, phase, current_stage
+                )
             state = next_state
 
         img = fade(img, load_timer)
-        print(
-            "state:", state,
-            "stage:", stage,
-            "phase:", phase,
-            "enemies:", len(enemies),
-            "loading:", loading,
-            "timer:", round(load_timer, 2),
-            "fade_dir:", fade_dir
-        )
 
     # 화면 출력
     io.show(img)
+    print(state)
 
     # 다음 프레임 예약
     io.after(FRAME_MS, frame)
