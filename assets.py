@@ -5,8 +5,8 @@ from config import WIDTH, HEIGHT
 HOME = Image.open('./assets/images/home.png').convert("RGBA")
 HOME = HOME.resize((WIDTH, HEIGHT))
 
-background = Image.open('./assets/images/sunset.png').convert("RGBA")
-background = background.resize((WIDTH, 400))
+BACKGROUND = Image.open('./assets/images/sunset.png').convert("RGBA")
+BACKGROUND = BACKGROUND.resize((WIDTH, 400))
 
 INTERMISSION = Image.open('./assets/images/intermission.png').convert("RGBA")
 
@@ -25,3 +25,5 @@ CYLINDERS = {} # 1:1
 for n in range(7):
     CYLINDERS[n] = Image.open(f'./assets/images/Cylinder_{n}.png').convert("RGBA")
     CYLINDERS[n] = CYLINDERS[n].resize((40, 40), Image.LANCZOS)
+
+BLACK_SCREEN = Image.new("RGB", (WIDTH, HEIGHT), "black")

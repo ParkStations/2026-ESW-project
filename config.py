@@ -119,27 +119,23 @@ MOB_TYPES = {
     },
 }
 
-# 스테이지 표
-STAGES = [
-    [
-        # stage 1
-        {"mobs": ("weak", 1), "positions": [(60, 50)], "first_attack_delay": 3.0},                      # phase 1
-        {"mobs": ("weak", 2), "positions": [(10, 50), (110, 50)], "first_attack_delay": 2.5},           # phase 2
-        {"mobs": ("weak", 3), "positions": [(10, 50), (60, 50), (110, 50)], "first_attack_delay": 2.0}, # phase 3
-        {"mobs": ("strong", 1), "positions": [(60, 50)], "first_attack_delay": 10.0}                    # boss
-    ],
-    [
-        # stage 2
-        {"mobs": ("weak", 1), "positions": [(60, 50)], "first_attack_delay": 3.0},                      # phase 1
-        {"mobs": ("weak", 2), "positions": [(10, 50), (110, 50)], "first_attack_delay": 2.5},           # phase 2
-        {"mobs": ("weak", 3), "positions": [(10, 50), (60, 50), (110, 50)], "first_attack_delay": 2.0}, # phase 3
-        {"mobs": ("strong", 1), "positions": [(60, 50)], "first_attack_delay": 10.0}                    # boss
-    ],
-    [
-        # stage 3
-        {"mobs": ("weak", 1), "positions": [(60, 50)], "first_attack_delay": 3.0},                      # phase 1
-        {"mobs": ("weak", 2), "positions": [(10, 50), (110, 50)], "first_attack_delay": 2.5},           # phase 2
-        {"mobs": ("weak", 3), "positions": [(10, 50), (60, 50), (110, 50)], "first_attack_delay": 2.0}, # phase 3
-        {"mobs": ("strong", 1), "positions": [(60, 50)], "first_attack_delay": 10.0}                    # boss
-    ]
-]
+# 명성 보상
+FAME_REWARDS = {
+    "normal": {
+        "bodyshot": 1,
+        "headshot": 2,
+        "disarmed": 3
+    },
+    "boss": {
+        "bodyshot": 3,
+        "headshot": 6,
+        "disarmed": 9
+    }
+}
+
+# 현상금 배율
+BOUNTY_MULT = {
+    "bodyshot": 1.0,
+    "headshot": 1.0,
+    "disarmed": 1.5
+}

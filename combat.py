@@ -41,7 +41,7 @@ def hit_part(hit_x, hit_y, enemy):
     return "body"
 
 
-def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
+def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
     gun = GUNS[current_gun["id"]]
     fire_cooldown = gun["fire_interval"]
     current_gun["ammo"] -= 1
@@ -57,17 +57,27 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
 
         if part:
             enemy["hp"] -= gun["damage"] * PART_MULT.get(part, 0)
-            enemy["flash"] = 0.1
             print(part, "hp:", enemy["hp"])
 
             if enemy["hp"] <= 0:
                 if part == "arm":
                     enemy["state"] = "disarmed"
+                    kill_type = "disarmed"
                 elif part == "head":
                     enemy["state"] = "dead"
+                    kill_type = "headshot"
                 else:
                     enemy["state"] = "dead"
+                    kill_type = "bodyshot"
 
+                if "boss" in enemy["name"]:
+                    stage_record["boss_kill_type"] = kill_type
+                else:
+                    stage_record[kill_type] += 1
+
+                break
+
+            enemy["flash"] = 0.1
             break
 
     return fire_cooldown
@@ -81,6 +91,9 @@ def update_shots(shots):
 
 def update_enemies(enemies, dt):
     for enemy in enemies:
+        if enemy["state"] != "idle":
+            continue
+        
         enemy["flash"] = max(0, enemy.get("flash", 0) - dt)
 
     return enemies

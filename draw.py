@@ -1,9 +1,9 @@
 from PIL import Image, ImageDraw, ImageEnhance
 from config import GREEN, RED, WHITE, WIDTH, HEIGHT
-from assets import background, PLAYER_IDLE, ENEMY, CYLINDERS
+from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN
 
 def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
-    img = background.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
+    img = BACKGROUND.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
 
     draw = ImageDraw.Draw(img)
 
@@ -57,6 +57,15 @@ def apply_grayscale(img, hp, max_hp):
     return img
 
 
-def fade(img, alpha):
-    black = Image.new("RGB", img.size, "black")
-    return Image.blend(black, img.convert("RGB"), alpha)  # alpha = 0 검정
+def update_fade(img, load_timer, fade_dir, dt):
+    if load_timer == 0.0:
+        fade_dir = +1
+    elif load_timer == 1.0:
+        fade_dir = -1
+
+    load_timer += dt * fade_dir
+    load_timer = max(0.0, min(1.0, load_timer))
+
+    img = Image.blend(BLACK_SCREEN, img.convert("RGB"), load_timer)
+
+    return img, load_timer, fade_dir

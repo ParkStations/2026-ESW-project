@@ -1,4 +1,4 @@
-from config import MOB_TYPES, STAGES, WIDTH, HEIGHT
+from config import MOB_TYPES, WIDTH, HEIGHT, FAME_REWARDS, BOUNTY_MULT
 from assets import ENEMY
 import random
 
@@ -81,8 +81,7 @@ def spawn_enemies(current_phase, stage):
         scale = current_phase["scales"][i]
         i += 1
 
-        enemies.append(
-            {
+        enemies.append({
                 # 변화 X
                 "name": mob_name,
                 "zones": mob_data["zones"],
@@ -99,21 +98,17 @@ def spawn_enemies(current_phase, stage):
                 "attack_accuracy": mob_data["attack_accuracy"],
                 "attack_timer": current_phase["first_attack_delay"],
                 "attack_damage": mob_data["attack_damage"] + damage_bonus
-
-#               "image": images[mob_data["image"]]
-            }
-        )
+        })
 
     return enemies
 
 
 def advance_phase(stage, phase, current_stage):
-
     if phase < 3:
         phase += 1
         state = "playing"
 
-    else:
+    elif phase == 3:
         stage += 1
         phase = 0
         current_stage = random_stage()
@@ -121,6 +116,32 @@ def advance_phase(stage, phase, current_stage):
 
     enemies = spawn_enemies(current_stage[phase], stage)
 
-    print("현재", stage, "-", phase)
-
     return stage, phase, enemies, current_stage, state
+
+
+def calculate_reward(stage_record, bounty=100):
+    fame, money = 0, 0
+
+    # 돈
+    boss_kill_type = stage_record["boss_kill_type"]
+    money = int(bounty * BOUNTY_MULT[boss_kill_type])
+
+    # 명성
+    fame += FAME_REWARDS["boss"][boss_kill_type]
+    for kill_type in ("bodyshot", "headshot", "disarmed"):
+        fame += stage_record[kill_type] * FAME_REWARDS["normal"][kill_type]
+
+    return money, fame
+
+
+def check_result(player_hp, enemies, phase, state, loading):
+    if player_hp <= 0:
+        state = "gameover"
+
+    elif enemies and all(enemy["state"] != "idle" for enemy in enemies):
+        if phase == 3:
+            state = "clear"
+        elif not loading:
+            loading = True
+
+    return state, loading
