@@ -118,6 +118,10 @@ def frame():
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
 
+        # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
+        img = draw_all(enemies, x, y, r, shots, current_gun, camera_y)
+        img = apply_grayscale(img, player_hp, max_hp)
+
         # 승패 판정
         if player_hp <= 0:
             state = "gameover"
@@ -125,10 +129,9 @@ def frame():
 
         elif all(enemy["state"] != "idle" for enemy in enemies):
             loading = True
+            if load_timer == 0.0:
+                stage, phase, enemies, current_stage, next_state = advance_phase(stage, phase, current_stage)
 
-        # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
-        img = draw_all(enemies, x, y, r, shots, current_gun, camera_y)
-        img = apply_grayscale(img, player_hp, max_hp)
 
     elif state in ("gameover", "clear"):
         if "start" in just_pressed:
@@ -153,16 +156,18 @@ def frame():
             fade_dir = -1
 
         load_timer += dt * fade_dir
+        load_timer = max(0.0, min(1.0, load_timer))
+        print(load_timer)
 
         if load_timer >= 1.0:               # -> state
             load_timer = 1.0
             loading = False
         elif load_timer <= 0:               # state ->
             load_timer = 0.0
-            if state == "playing":
-                stage, phase, enemies, current_stage, next_state = advance_phase(
-                    stage, phase, current_stage
-                )
+#            if state == "playing":
+#                stage, phase, enemies, current_stage, next_state = advance_phase(
+#                    stage, phase, current_stage
+#                )
             state = next_state
 
         img = fade(img, load_timer)
