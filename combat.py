@@ -56,7 +56,8 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
         part = hit_part(hit_x, hit_y, enemy)
 
         if part:
-            enemy["hp"] -= gun["damage"] * PART_MULT.get(part, 0)
+            damage = gun["damage"] + current_gun["upgrade"]
+            enemy["hp"] -= damage * PART_MULT[part]
             print(part, "hp:", enemy["hp"])
 
             if enemy["hp"] <= 0:

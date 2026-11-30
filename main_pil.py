@@ -1,15 +1,16 @@
 #import pi_io as io
 import pc_io as io
-
 import time
-#from PIL import Image
+
 from config import GUNS, FRAME_MS
-from assets import HOME, INTERMISSION
+from assets import HOME
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
-from draw import draw_all, apply_grayscale, update_fade
-from stage import spawn_enemies, advance_phase, random_stage, calculate_reward, check_result
+from draw import draw_all, draw_clear, draw_intermission, apply_grayscale, update_fade
+from stage import spawn_enemies, advance_phase, random_stage, check_result
+from reward import calculate_reward, get_fame_rank
+from shop import random_shop, get_shop_price, buy_item, upgrade
 
 # 게임 상태
 state = "home"
@@ -28,18 +29,14 @@ just_pressed = io.just_pressed
 last = {"key": None, "time": 0}
 
 # 인벤토리
-inventory = [
-    {"id": "Cattleman", "ammo": 0},
-    {"id": "Ranger", "ammo": 0},
-    {"id": "Schofield", "ammo": 0},
-]
+inventory = [{"id": "Cattleman", "ammo": 0, "upgrade": 0}]
 holding = 0
 current_gun = inventory[holding]
 
 # 탄착점
 shots = []
 
-# 스테이지 reset_stage() 실행용 값
+# 스테이지
 stage, phase = 0, 0
 current_stage = random_stage()
 enemies = spawn_enemies(current_stage[phase], stage)
@@ -84,7 +81,7 @@ def reset_phase():
     shots.clear()
 
 def reset_stage():
-    global player_hp, reward_given
+    global player_hp, reward_given, shop_item
 
     # 체력 회복
     player_hp = max_hp
@@ -98,11 +95,24 @@ def reset_stage():
     })
     reward_given = False
 
+    # 상점 초기화
+    shop_item = None
+
 # 시간
 last_time = time.perf_counter()
 
 def frame():
-    global prev_stage, reward_given, camera_y, current_stage, next_state, img, fade_dir, loading, load_timer, reload_timer, holding, current_gun, moving, dash, x, y, wobble_vx, wobble_vy, wobble_ay, fire_cooldown, fired, shots, enemies, r, player_hp, state, stage, phase, last_time
+    global last_time
+
+    global state, next_state, loading, load_timer, fade_dir, img
+    global stage, phase, current_stage, enemies
+    global max_hp, player_hp, rank, reward_given
+    global shop_item, discounted
+
+    global x, y, r, wobble_vx, wobble_vy, wobble_ay, camera_y
+    global moving, dash
+
+    global holding, current_gun, fire_cooldown, reload_timer, fired, shots
 
     # 시간 계산
     now = time.perf_counter()
@@ -181,9 +191,12 @@ def frame():
 
             player_record["money"] += money
             player_record["fame"] += fame
-            print("돈",player_record["money"], " 명성", player_record["fame"] )
-
             reward_given = True
+
+            rank = get_fame_rank(player_record["fame"])
+            img = draw_clear(img, player_record, money, fame, rank)
+
+            print("돈",player_record["money"], " 명성", player_record["fame"] )
 
         if "A" in just_pressed:
             loading = True
@@ -194,12 +207,34 @@ def frame():
             io.close()
             return
     
+    # 상점
     elif state == "intermission":
-        img = INTERMISSION
+        if not shop_item:
+            shop_item = random_shop(inventory)
 
-        if "A" in just_pressed and not loading:
+        shop_price, discounted = get_shop_price(shop_item, rank)
+
+        if "B" in just_pressed and not loading:
             next_state = "playing"
             loading = True
+
+        elif "A" in just_pressed and not loading:
+            if buy_item(shop_item, discounted, player_record, inventory):
+                max_hp = upgrade(shop_item, inventory, max_hp)
+                player_hp = max_hp
+                print("구매 성공")
+
+                next_state = "playing"
+                loading = True
+            else:
+                print("구매 실패")
+        
+        img = draw_intermission(
+            shop_item,
+            shop_price,
+            discounted,
+            player_record["money"]
+        )
 
     # 로딩
     if loading:

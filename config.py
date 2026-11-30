@@ -17,7 +17,7 @@ RADIUS_MAX = 25
 DOUBLE_TAP_TIME = 0.25
 
 # 전투
-PART_MULT = {"head": 100, "arm": 100, "body": 1}
+PART_MULT = {"head": 100, "arm": 2, "body": 1}
 
 GUNS = {
     "Schofield": {            # S&W M3
@@ -52,7 +52,6 @@ GUNS = {
 # 적 종류
 MOB_TYPES = {
     "outlaw": {                                # 느린 공속, 높은 공격력
-#        "image": "enemy_normal",
         "zones": {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
@@ -63,7 +62,6 @@ MOB_TYPES = {
         "attack_accuracy": 0.4,
     },
     "bandido": {                               # 밸런스
-#        "image": "enemy_normal",
         "zones": {
             "head": (0.38, 0.60, 0.07, 0.16),
             "arm": (0.03, 0.24, 0.19, 0.55)
@@ -74,7 +72,6 @@ MOB_TYPES = {
         "attack_accuracy": 0.5,
     },
     "brave": {                                 # 빠른 공속, 낮은 공격력
-#        "image": "enemy_normal",
         "zones": {
             "head": (0.40, 0.62, 0.06, 0.15),
             "arm": (0.03, 0.24, 0.19, 0.55)
@@ -84,8 +81,7 @@ MOB_TYPES = {
         "attack_damage": 1,
         "attack_accuracy": 0.6,
     },
-    "outlaw_boss": {                                # 느린 공속, 높은 공격력
-#        "image": "enemy_normal",
+    "outlaw_boss": {                           # 느린 공속, 높은 공격력
         "zones": {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
@@ -95,8 +91,7 @@ MOB_TYPES = {
         "attack_damage": 4,
         "attack_accuracy": 0.4,
     },
-    "bandido_boss": {                                # 느린 공속, 높은 공격력
-#        "image": "enemy_normal",
+    "bandido_boss": {                          # 느린 공속, 높은 공격력
         "zones": {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
@@ -106,8 +101,7 @@ MOB_TYPES = {
         "attack_damage": 4,
         "attack_accuracy": 0.4,
     },
-    "brave_boss": {                                # 느린 공속, 높은 공격력
-#        "image": "enemy_normal",
+    "brave_boss": {                            # 느린 공속, 높은 공격력
         "zones": {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
@@ -117,20 +111,6 @@ MOB_TYPES = {
         "attack_damage": 4,
         "attack_accuracy": 0.4,
     },
-}
-
-# 명성 보상
-FAME_REWARDS = {
-    "normal": {
-        "bodyshot": 1,
-        "headshot": 2,
-        "disarmed": 3
-    },
-    "boss": {
-        "bodyshot": 3,
-        "headshot": 6,
-        "disarmed": 9
-    }
 }
 
 # 현상금 배율
@@ -138,4 +118,52 @@ BOUNTY_MULT = {
     "bodyshot": 1.0,
     "headshot": 1.0,
     "disarmed": 1.5
+}
+
+# 명성 보상 및 등급
+FAME_REWARDS = {
+    "normal": {
+        "bodyshot": 1,
+        "headshot": 2,
+        "disarmed": 3
+    },
+    "boss": {
+        "bodyshot": 2,
+        "headshot": 4,
+        "disarmed": 6
+    }
+}
+FAME_RANKS = [
+    (600, "Legend"),
+    (420, "Gunslinger"),
+    (270, "Hired Gun"),
+    (150, "Cowboy"),
+    (60, "Greenhorn"),
+    (0, "Unknown")
+]
+FAME_DISCOUNTS = {
+    "Unknown": 0.00,
+    "Greenhorn": 0.02,
+    "Cowboy": 0.04,
+    "Mercenary": 0.08,
+    "Gunslinger": 0.16,
+    "Legend": 0.32
+}
+
+# 상점
+SHOP_ITEMS = {
+    "Schofield": {
+        "price": 350
+    },
+    "Ranger": {
+        "price": 350
+    },
+    "gun_upgrade": {
+        "price": 100,
+        "purchased": 0
+    },
+    "armor_upgrade": {
+        "price": 100,
+        "purchased": 0
+    }
 }

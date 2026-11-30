@@ -1,6 +1,7 @@
 from PIL import Image, ImageDraw, ImageEnhance
 from config import GREEN, RED, WHITE, WIDTH, HEIGHT
-from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN
+from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, INTERMISSION
+
 
 def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
     img = BACKGROUND.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
@@ -18,7 +19,6 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
 
         img.paste(enemy_img, (enemy["x"], enemy["y"]), enemy_img)
 
-#    draw = ImageDraw.Draw(img)
 
     for sx, sy, _ in shots:                                                  # 탄착점
         draw.ellipse(
@@ -34,14 +34,58 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
         )
         draw.point((cross_x, cross_y), fill=GREEN)
 
-    if enemies and "boss" in enemies[0]["name"]:
-        img.paste(PLAYER_IDLE, (-50, 60), PLAYER_IDLE)                           # 플레이어
+    if enemies and "boss" in enemies[0]["name"]:                             # 플레이어
+        img.paste(PLAYER_IDLE, (-50, 60), PLAYER_IDLE)
 
     img = img.crop(
         (0, int(camera_y), WIDTH, HEIGHT + int(camera_y))                    # (왼, 위, 오, 아래)
     )
 
     img.paste(CYLINDERS[current_gun["ammo"]], (190, 190), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
+
+    return img
+
+
+def draw_clear(img, player_record, money, fame, rank):
+    img = img.copy()
+    draw = ImageDraw.Draw(img)
+
+    # 돈
+    draw.text(
+        (80, 80),
+        f'${player_record["money"]}  (+{money})',
+        fill=WHITE
+    )
+
+    # 명성
+    draw.text(
+        (80, 110),
+        f'{rank}  (+{fame})',
+        fill=WHITE
+    )
+
+    return img
+
+
+def draw_intermission(item, price, discounted, money):
+    img = INTERMISSION.copy()
+    draw = ImageDraw.Draw(img)
+
+    # 상품 이름
+    draw.text((30, 145), f"ITEM: {item}", fill=WHITE)
+
+    # 가격
+    draw.text((30, 165), f"PRICE: ${price}",
+            fill=RED if money < price else WHITE)
+    draw.text((30, 180), f"SALE: ${discounted}",
+            fill=RED if money < discounted else "yellow")
+
+    # 보유 금액
+    draw.text((30, 200), f"MONEY: ${money}", fill=WHITE)
+
+    # 조작 안내
+#    draw.text((30, 190), "A: BUY   B: SKIP", fill=WHITE)
+    draw.text((30, 215), "Press [A] to Buy  Press [B] for Next Stage", fill=WHITE)
 
     return img
 
