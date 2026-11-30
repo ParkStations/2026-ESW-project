@@ -72,8 +72,9 @@ def frame():
             loading = True
 
     elif state == "playing":
-        is_in_cover = "B" in pressed
-        camera_y = min(160, camera_y + 10) if is_in_cover else max(0, camera_y - 10)
+        is_in_cover = camera_y == 160
+        if enemies and not ("boss" in enemies[0]["name"]):
+            camera_y = min(160, camera_y + 10) if "B" in pressed else max(0, camera_y - 10)
 
         # 전환 중
         if 0 < camera_y < 160:

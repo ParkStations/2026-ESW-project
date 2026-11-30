@@ -90,7 +90,7 @@ MOB_TYPES = {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
         },
-        "hp": 1,
+        "hp": 5,
         "attack_interval": 3.0,
         "attack_damage": 4,
         "attack_accuracy": 0.4,
@@ -101,7 +101,7 @@ MOB_TYPES = {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
         },
-        "hp": 1,
+        "hp": 5,
         "attack_interval": 3.0,
         "attack_damage": 4,
         "attack_accuracy": 0.4,
@@ -112,7 +112,7 @@ MOB_TYPES = {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
         },
-        "hp": 1,
+        "hp": 5,
         "attack_interval": 3.0,
         "attack_damage": 4,
         "attack_accuracy": 0.4,
