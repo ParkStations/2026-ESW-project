@@ -17,7 +17,7 @@ RADIUS_MAX = 25
 DOUBLE_TAP_TIME = 0.25
 
 # 전투
-PART_MULT = {"head": 100, "body": 1, "hat": 0}
+PART_MULT = {"head": 100, "arm": 100, "body": 1}
 
 GUNS = {
     "Schofield": {            # S&W M3

@@ -50,12 +50,24 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots):
     shots.append([hit_x, hit_y, 30])
 
     for enemy in enemies:
+        if enemy["state"] != "idle":
+            continue
+
         part = hit_part(hit_x, hit_y, enemy)
 
         if part:
             enemy["hp"] -= gun["damage"] * PART_MULT.get(part, 0)
             enemy["flash"] = 0.1
             print(part, "hp:", enemy["hp"])
+
+            if enemy["hp"] <= 0:
+                if part == "arm":
+                    enemy["state"] = "disarmed"
+                elif part == "head":
+                    enemy["state"] = "dead"
+                else:
+                    enemy["state"] = "dead"
+
             break
 
     return fire_cooldown
@@ -71,11 +83,13 @@ def update_enemies(enemies, dt):
     for enemy in enemies:
         enemy["flash"] = max(0, enemy.get("flash", 0) - dt)
 
-    return [enemy for enemy in enemies if enemy["hp"] > 0]
-
+    return enemies
 
 def enemy_attack(enemies, player_hp, dt, is_in_cover):
     for enemy in enemies:
+        if enemy["state"] != "idle":
+            continue
+
         enemy["attack_timer"] -= dt
 
         if enemy["attack_timer"] <= 0:

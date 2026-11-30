@@ -1,5 +1,5 @@
-import pi_io as io
-#import pc_io as io
+#import pi_io as io
+import pc_io as io
 
 import time
 #from PIL import Image
@@ -16,8 +16,8 @@ from stage import spawn_enemies, advance_phase, random_stage
 # 게임 상태 (바뀌는 값)
 state = "home"                                    # home / playing / gameover / clear
 next_state = None
-max_hp = 80
-player_hp = 80
+max_hp = 100
+player_hp = 100
 loading = False
 load_timer = 1.0
 fade_dir = 1
@@ -122,7 +122,7 @@ def frame():
             state = "gameover"
             print(state)
 
-        elif len(enemies) == 0:
+        elif all(enemy["state"] != "idle" for enemy in enemies):
             loading = True
 
         # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
