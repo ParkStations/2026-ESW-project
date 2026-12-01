@@ -1,16 +1,17 @@
 # 화면
 WIDTH = 240
 HEIGHT = 240
-FRAME_MS = 16 
+FRAME_MS = 16
 
 # 색상
-WHITE = (255, 255, 255)
-BLACK = (0, 0, 0)
 RED = (255, 50, 50)
 GREEN = (50, 255, 50)
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+YELLOW = (255, 255, 0)
 
 # 조준점
-RADIUS_MIN = 3
+RADIUS_MIN = 2
 RADIUS_MAX = 25
 
 # 입력
@@ -145,7 +146,7 @@ FAME_DISCOUNTS = {
     "Unknown": 0.00,
     "Greenhorn": 0.02,
     "Cowboy": 0.04,
-    "Mercenary": 0.08,
+    "Hired Gun": 0.08,
     "Gunslinger": 0.16,
     "Legend": 0.32
 }

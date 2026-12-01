@@ -26,7 +26,7 @@ def is_dash(moving, dash, just_pressed, now, last):
 
 
 def control_crosshair(dash, pressed, cross_x, cross_y):
-    speed_moving = 1.2 if dash else 0.7
+    speed_moving = 1.3 if dash else 0.6
 
     if "up" in pressed:
         cross_y -= speed_moving

@@ -20,7 +20,7 @@ def is_overlap(w, h, cx, cy, cw, ch, positions, scales):
 
 
 def random_phase(name):
-    count = random.randint(1, 2)
+    count = random.randint(1, 1)
     positions = []
     scales = []
 
@@ -121,10 +121,12 @@ def advance_phase(stage, phase, current_stage):
 def check_result(player_hp, enemies, phase, state, loading):
     if player_hp <= 0:
         state = "gameover"
+        print("GameOver")
 
     elif enemies and all(enemy["state"] != "idle" for enemy in enemies):
         if phase == 3:
             state = "clear"
+            print("Claer")
         elif not loading:
             loading = True
 

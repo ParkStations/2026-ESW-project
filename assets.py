@@ -24,7 +24,7 @@ for name in ("outlaw", "bandido", "brave", "outlaw_boss", "bandido_boss", "brave
 CYLINDERS = {} # 1:1
 for n in range(7):
     CYLINDERS[n] = Image.open(f'./assets/images/Cylinder_{n}.png').convert("RGBA")
-    CYLINDERS[n] = CYLINDERS[n].resize((40, 40), Image.LANCZOS)
+    CYLINDERS[n] = CYLINDERS[n].resize((60, 60), Image.LANCZOS)
 
 BLACK_SCREEN = Image.new("RGB", (WIDTH, HEIGHT), "black")
 

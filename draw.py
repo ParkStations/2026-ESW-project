@@ -1,6 +1,9 @@
-from PIL import Image, ImageDraw, ImageEnhance
-from config import GREEN, RED, WHITE, WIDTH, HEIGHT
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from config import GREEN, RED, WHITE, YELLOW, WIDTH, HEIGHT
 from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, INTERMISSION, ITEMS
+
+FONT_25 = ImageFont.load_default(size=25)
+FONT_15 = ImageFont.load_default(size=15)
 
 
 def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
@@ -41,7 +44,7 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
         (0, int(camera_y), WIDTH, HEIGHT + int(camera_y))                    # (왼, 위, 오, 아래)
     )
 
-    img.paste(CYLINDERS[current_gun["ammo"]], (190, 190), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
+    img.paste(CYLINDERS[current_gun["ammo"]], (170, 170), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
 
     return img
 
@@ -51,43 +54,35 @@ def draw_clear(img, player_record, money, fame, rank):
     draw = ImageDraw.Draw(img)
 
     # 돈
-    draw.text(
-        (80, 80),
-        f'${player_record["money"]}  (+{money})',
-        fill=WHITE
-    )
+    draw.text((35, 80), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
 
     # 명성
-    draw.text(
-        (80, 110),
-        f'{rank}  (+{fame})',
-        fill=WHITE
-    )
+    draw.text((35, 120), f'{rank}  (+{fame})', fill=WHITE, font = FONT_25)
 
     return img
 
 
 def draw_intermission(item, price, discounted, money):
     img = INTERMISSION.copy()
-    img.paste(ITEMS[item], (120, 120), ITEMS[item])
+    img.paste(ITEMS[item], (130, 90), ITEMS[item])
 
     draw = ImageDraw.Draw(img)
 
     # 상품 이름
-    draw.text((30, 142), f"ITEM: {item}", fill=WHITE)
+    draw.text((125, 142), f"{item}", fill=WHITE, font = FONT_15)
 
     # 가격
-    draw.text((30, 162), f"PRICE: ${price}",
+    draw.text((125, 165), f"SALE ${discounted}",
+            fill=RED if money < discounted else YELLOW, font = FONT_15)
+    draw.text((175, 183), f"${price}",
             fill=RED if money < price else WHITE)
-    draw.text((30, 177), f"SALE: ${discounted}",
-            fill=RED if money < discounted else "yellow")
 
     # 보유 금액
-    draw.text((30, 197), f"MONEY: ${money}", fill=WHITE)
+    draw.text((5, 197), f"MONEY: ${money}", fill=WHITE, font = FONT_15)
 
     # 조작 안내
 #    draw.text((30, 190), "A: BUY   B: SKIP", fill=WHITE)
-    draw.text((30, 212), "Press [A] to Buy  Press [B] for Next Stage", fill=WHITE)
+    draw.text((5, 212), "Press [A] to Buy  Press [B] for Next Stage", fill=WHITE, font = FONT_15)
 
     return img
 

@@ -1,5 +1,5 @@
-#import pi_io as io
-import pc_io as io
+import pi_io as io
+#import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS
@@ -130,7 +130,7 @@ def frame():
     # 교전
     elif state == "playing":
         if enemies and not ("boss" in enemies[0]["name"]):
-            camera_y = min(160, camera_y + 10) if "B" in pressed else max(0, camera_y - 10)
+            camera_y = min(160, camera_y + 70) if "B" in pressed else max(0, camera_y - 70)
 
         is_in_cover = bool(camera_y == 160)
 
