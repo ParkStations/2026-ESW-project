@@ -135,16 +135,9 @@ def frame():
     # 교전
     elif state == "playing":
         if enemies and not ("boss" in enemies[0]["name"]):
-            camera_y = min(160, camera_y + 70) if "B" in pressed else max(0, camera_y - 70)
+            camera_y = min(160, camera_y + 800 * dt) if "B" in pressed else max(0, camera_y - 800 * dt)
 
         is_in_cover = bool(camera_y == 160)
-
-        # 적 공격 (엄폐 중에도 계속)
-        player_hp, damaged = enemy_attack(enemies, is_in_cover, dt, player_hp)
-        if damaged:
-            hit_timer = 0.15
-        else:
-            hit_timer = max(0.0, hit_timer - dt)
 
         # 전환 중
         if 0 < camera_y < 160:
@@ -183,12 +176,19 @@ def frame():
         shots = update_shots(shots)
         enemies = update_enemies(enemies, dt)
 
+        # 적 공격 (엄폐 중에도 계속)
+        player_hp, damaged = enemy_attack(enemies, is_in_cover, dt, player_hp)
+        if damaged:
+            hit_timer = 0.2
+        else:
+            hit_timer = max(0.0, hit_timer - dt)
+
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
 
         # 화면 생성
         img = draw_field(enemies, shots, camera_y)
-        img = draw_ui(img, x, y, r, current_gun, hit_timer, camera_y)
+        img = draw_ui(img, x, y, r, (player_hp/max_hp), current_gun, hit_timer, camera_y)
 #        img = apply_grayscale(img, player_hp / max_hp)
 
         # 승패 판정

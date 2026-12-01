@@ -1,7 +1,7 @@
 import random
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
-from config import GREEN, RED, WHITE, YELLOW, WIDTH, HEIGHT
+from config import WIDTH, HEIGHT, RED, GREEN, WHITE, YELLOW, HP_RANKS
 from assets import BACKGROUNDS, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, ITEMS
 
 FONT_25 = ImageFont.load_default(size=25)
@@ -40,7 +40,7 @@ def draw_field(enemies, shots, camera_y):
     return img
 
 
-def draw_ui(img, cross_x, cross_y, r, current_gun, hit_timer, camera_y):
+def draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y):
     draw = ImageDraw.Draw(img)
 
     # 피격 시 UI 흔들림
@@ -51,8 +51,11 @@ def draw_ui(img, cross_x, cross_y, r, current_gun, hit_timer, camera_y):
     if camera_y == 0:
         cross_x += dx
         cross_y += dy
+
+        hp_color = get_hp_rank(hp_ratio)
+
         draw.ellipse((cross_x - r , cross_y - r, cross_x + r, cross_y + r), 
-            outline=WHITE if hit_timer > 0 else GREEN, width=2)
+            outline=WHITE if hit_timer > 0 else hp_color, width=2)
         draw.ellipse((cross_x - 1 , cross_y - 1, cross_x + 1, cross_y + 1), 
             fill=WHITE if hit_timer > 0 else GREEN)
 #        draw.point((cross_x, cross_y), 
@@ -135,3 +138,11 @@ def update_fade(img, load_timer, fade_dir, dt):
     img = Image.blend(BLACK_SCREEN, img.convert("RGB"), load_timer)
 
     return img, load_timer, fade_dir
+
+
+def get_hp_rank(ratio):
+    ratio = max(0, min(1, ratio))
+
+    for threshold, rank in HP_RANKS:
+        if ratio >= threshold:
+            return rank

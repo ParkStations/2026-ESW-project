@@ -50,6 +50,12 @@ GUNS = {
     },
 }
 
+HP_RANKS = [
+    (0.7, GREEN),
+    (0.3, YELLOW),
+    (0.0, RED)
+]
+
 # 적 종류
 MOB_TYPES = {
     "outlaw": {                                # 느린 공속, 높은 공격력
