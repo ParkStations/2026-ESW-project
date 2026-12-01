@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw, ImageEnhance
 from config import GREEN, RED, WHITE, WIDTH, HEIGHT
-from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, INTERMISSION
+from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, INTERMISSION, ITEMS
 
 
 def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
@@ -69,6 +69,8 @@ def draw_clear(img, player_record, money, fame, rank):
 
 def draw_intermission(item, price, discounted, money):
     img = INTERMISSION.copy()
+    img.paste(ITEMS[item], (120, 120), ITEMS[item])
+
     draw = ImageDraw.Draw(img)
 
     # 상품 이름

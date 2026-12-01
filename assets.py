@@ -27,3 +27,8 @@ for n in range(7):
     CYLINDERS[n] = CYLINDERS[n].resize((40, 40), Image.LANCZOS)
 
 BLACK_SCREEN = Image.new("RGB", (WIDTH, HEIGHT), "black")
+
+ITEMS = {}
+for name in ("Schofield", "Ranger", "Cattleman", "gun_upgrade", "armor_upgrade"):
+    ITEMS[name] = Image.open(f'./assets/images/item_{name}.png').convert("RGBA")
+    ITEMS[name] = ITEMS[name].resize((80, 40), Image.LANCZOS)
