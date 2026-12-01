@@ -1,19 +1,19 @@
-import pi_io as io
-#import pc_io as io
+#import pi_io as io
+import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS
-from assets import HOME
+from assets import BACKGROUNDS
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
-from draw import draw_all, draw_clear, draw_intermission, apply_grayscale, update_fade
+from draw import draw_playing, draw_clear, draw_intermission, apply_grayscale, update_fade
 from stage import spawn_enemies, advance_phase, random_stage, check_result
 from reward import calculate_reward, get_fame_rank
 from shop import random_shop, get_shop_price, buy_item, upgrade
 
 # 게임 상태
-state = "home"
+state = "title"
 next_state = None
 
 loading = False
@@ -29,7 +29,11 @@ just_pressed = io.just_pressed
 last = {"key": None, "time": 0}
 
 # 인벤토리
-inventory = [{"id": "Cattleman", "ammo": 0, "upgrade": 0}]
+inventory = [
+    {"id": "Cattleman", "ammo": 0, "upgrade": 0},
+#    {"id": "Schofield", "ammo": 0, "upgrade": 0},
+#    {"id": "Ranger", "ammo": 0, "upgrade": 0}    
+]
 holding = 0
 current_gun = inventory[holding]
 
@@ -120,8 +124,8 @@ def frame():
     last_time = now
 
     # 홈
-    if state == "home":
-        img = HOME
+    if state == "title":
+        img = BACKGROUNDS[state]
 
         if just_pressed and not loading:
             next_state = "playing"
@@ -177,9 +181,9 @@ def frame():
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
 
-        # 화면 생성 (배경 → 적 → 조준점 → 탄착점)
-        img = draw_all(enemies, x, y, r, shots, current_gun, camera_y)
-        img = apply_grayscale(img, player_hp, max_hp)
+        # 화면 생성
+        img = draw_playing(enemies, x, y, r, shots, current_gun, camera_y)
+        img = apply_grayscale(img, player_hp / max_hp)
 
         # 승패 판정
         state, loading = check_result(player_hp, enemies, phase, state, loading)

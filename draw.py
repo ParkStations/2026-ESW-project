@@ -1,17 +1,19 @@
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 from config import GREEN, RED, WHITE, YELLOW, WIDTH, HEIGHT
-from assets import BACKGROUND, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, INTERMISSION, ITEMS
+from assets import BACKGROUNDS, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, ITEMS
 
 FONT_25 = ImageFont.load_default(size=25)
 FONT_15 = ImageFont.load_default(size=15)
 
 
-def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
-    img = BACKGROUND.copy()                                                  # 배경 복사 (매 프레임 새 도화지)
+def draw_playing(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
+    img = BACKGROUNDS["playing"].copy()
 
+    # 배경에 고정
     draw = ImageDraw.Draw(img)
 
-    for enemy in enemies:                                                    # 적 (먼 순서대로 적>탄착점>조준점>플레이어)
+    # 적
+    for enemy in enemies:
         if enemy["flash"] > 0:
             continue
 
@@ -22,29 +24,33 @@ def draw_all(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
 
         img.paste(enemy_img, (enemy["x"], enemy["y"]), enemy_img)
 
+    # 탄착점
+    for sx, sy, _ in shots:
+        draw.ellipse((sx - 1, sy - 1, sx + 1, sy + 1), fill=WHITE)
 
-    for sx, sy, _ in shots:                                                  # 탄착점
-        draw.ellipse(
-            (sx - 1, sy - 1, sx + 1, sy + 1),
-            fill=WHITE
-        )
-
+    # 조준점
     if camera_y == 0:
-        draw.ellipse(                                                        # 조준점
-            (cross_x - r, cross_y - r, cross_x + r, cross_y + r),
-            outline=GREEN,
-            width=1
-        )
+        draw.ellipse((cross_x - r, cross_y - r, cross_x + r, cross_y + r), outline=GREEN, width=1)
         draw.point((cross_x, cross_y), fill=GREEN)
 
-    if enemies and "boss" in enemies[0]["name"]:                             # 플레이어
+    # 플레이어
+    if enemies and "boss" in enemies[0]["name"]:
         img.paste(PLAYER_IDLE, (-50, 60), PLAYER_IDLE)
 
+    # 카메라 이동 (배경 자르기)
     img = img.crop(
-        (0, int(camera_y), WIDTH, HEIGHT + int(camera_y))                    # (왼, 위, 오, 아래)
+        (0, int(camera_y), WIDTH, HEIGHT + int(camera_y))  # (왼, 위, 오, 아래)
     )
 
-    img.paste(CYLINDERS[current_gun["ammo"]], (170, 170), CYLINDERS[current_gun["ammo"]]) # 실린더 (남은 탄)
+    # 카메라에 고정 (UI)
+    draw = ImageDraw.Draw(img)
+
+    # 현재 총
+    draw.text((30, 200), f'{current_gun["id"]}', fill=WHITE, font = FONT_15)
+    img.paste(ITEMS[current_gun["id"]], (10, 180), ITEMS[current_gun["id"]])
+
+    # 실린더 (남은 탄 수)
+    img.paste(CYLINDERS[current_gun["ammo"]], (170, 170), CYLINDERS[current_gun["ammo"]])
 
     return img
 
@@ -63,33 +69,32 @@ def draw_clear(img, player_record, money, fame, rank):
 
 
 def draw_intermission(item, price, discounted, money):
-    img = INTERMISSION.copy()
-    img.paste(ITEMS[item], (130, 90), ITEMS[item])
+    img = BACKGROUNDS["intermission"].copy()
+    img.paste(ITEMS[item], (80, 90), ITEMS[item])
 
     draw = ImageDraw.Draw(img)
 
     # 상품 이름
-    draw.text((125, 142), f"{item}", fill=WHITE, font = FONT_15)
+    draw.text((75, 135), f"{item}", fill=WHITE, font = FONT_15)
 
     # 가격
-    draw.text((125, 165), f"SALE ${discounted}",
-            fill=RED if money < discounted else YELLOW, font = FONT_15)
-    draw.text((175, 183), f"${price}",
+    draw.text((75, 160), f"price ${price}",
             fill=RED if money < price else WHITE)
+    draw.text((75, 170), f"SALE ${discounted}",
+            fill=RED if money < discounted else YELLOW, font = FONT_15)
 
     # 보유 금액
-    draw.text((5, 197), f"MONEY: ${money}", fill=WHITE, font = FONT_15)
+    draw.text((22, 192), f"${money}", fill=WHITE, font = FONT_15)
 
     # 조작 안내
-#    draw.text((30, 190), "A: BUY   B: SKIP", fill=WHITE)
-    draw.text((5, 212), "Press [A] to Buy  Press [B] for Next Stage", fill=WHITE, font = FONT_15)
+    draw.text((22, 213), "[A] to Buy  [B] for Next Stage", fill=WHITE, font = FONT_15)
 
     return img
 
 
-def apply_grayscale(img, hp, max_hp):
+def apply_grayscale(img, ratio):
     # 체력 비율 계산 (0.0 ~ 1.0)
-    ratio = max(0, min(1, hp / max_hp))
+    ratio = max(0, min(1, ratio))
 
     # 화면의 채도 조절
     enhancer = ImageEnhance.Color(img)

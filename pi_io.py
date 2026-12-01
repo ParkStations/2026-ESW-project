@@ -4,13 +4,13 @@ import digitalio
 from adafruit_rgb_display import st7789
 from PIL import ImageChops
 
-# ───────── 버튼 대응표 (pin_test 결과에 맞춰 수정) ─────────
+# ───────── 버튼 대응표 ─────────
 PIN_MAP = {
     "up": board.D17,
     "down": board.D22,
     "left": board.D27,
     "right": board.D23,
-    "start": board.D4,        # 조이스틱 가운데
+    "start": board.D4,
     "A": board.D6,
     "B": board.D5,
 }
@@ -47,14 +47,14 @@ _running = True
 
 def _poll():
     now = {name for name, b in _buttons.items() if not b.value}   # 눌림 = LOW
-    just_pressed.update(now - pressed)             # 이전엔 없고 지금 있음
+    just_pressed.update(now - pressed)                            # 이전엔 없고 지금 있음
     pressed.clear()
     pressed.update(now)
 
 
 def show(img):
     global _prev
-    img = img.convert("RGB").rotate(180)       # 회전은 여기서 직접
+    img = img.convert("RGB").rotate(180)                   # 회전은 여기서 직접
 
     if _prev is None:
         _disp.image(img)                                   # 첫 프레임은 전체 전송
