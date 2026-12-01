@@ -20,7 +20,7 @@ def is_overlap(w, h, cx, cy, cw, ch, positions, scales):
 
 
 def random_phase(name):
-    count = random.randint(1, 1)
+    count = random.randint(1, 2)
     positions = []
     scales = []
 
@@ -44,7 +44,7 @@ def random_phase(name):
         "mobs": (name, len(positions)),
         "positions": positions,
         "scales": scales,
-        "first_attack_delay": 3.0
+#        "first_attack_delay": 3.0
     }
 
 def random_stage():
@@ -60,7 +60,6 @@ def random_stage():
         "mobs": (f"{mob_name}_boss", 1),
         "positions": [(bx, by)],
         "scales": [1.0],
-        "first_attack_delay": 10.0
         })
 
     return STAGE
@@ -68,19 +67,19 @@ def random_stage():
 
 def spawn_enemies(current_phase, stage):
     enemies = []
-    i = 0
 
     mob_name, count = current_phase["mobs"]
     mob_data = MOB_TYPES[mob_name]
 
-    hp_bonus = stage // 3
-    damage_bonus = stage // 5
+    hp_bonus, damage_bonus, delay_bonus = stage_level(stage, mob_data)
+    if "boss" in mob_name:
+        first_attack_delay = max(1.0, (4.5 - delay_bonus))
+    else:
+        first_attack_delay = 3.0
 
-    for _ in range(count):
+    for i in range(count):
         x, y = current_phase["positions"][i]
         scale = current_phase["scales"][i]
-        i += 1
-
         enemies.append({
                 # 변화 X
                 "name": mob_name,
@@ -96,7 +95,7 @@ def spawn_enemies(current_phase, stage):
                 # 공격 관련
                 "attack_interval": mob_data["attack_interval"],
                 "attack_accuracy": mob_data["attack_accuracy"],
-                "attack_timer": current_phase["first_attack_delay"],
+                "attack_timer": first_attack_delay,
                 "attack_damage": mob_data["attack_damage"] + damage_bonus
         })
 
@@ -130,3 +129,11 @@ def check_result(player_hp, enemies, phase, state, loading):
             loading = True
 
     return state, loading
+
+
+def stage_level(stage, mob_data):
+    hp_bonus = mob_data["hp"] * (0.05 * stage)
+    damage_bonus = mob_data["attack_damage"] * (0.1 * stage)
+    delay_bonus = -(0.05 * stage)
+
+    return hp_bonus, damage_bonus, delay_bonus

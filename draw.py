@@ -72,20 +72,20 @@ def draw_intermission(item, price, discounted, money):
     draw = ImageDraw.Draw(img)
 
     # 상품 이름
-    draw.text((30, 145), f"ITEM: {item}", fill=WHITE)
+    draw.text((30, 142), f"ITEM: {item}", fill=WHITE)
 
     # 가격
-    draw.text((30, 165), f"PRICE: ${price}",
+    draw.text((30, 162), f"PRICE: ${price}",
             fill=RED if money < price else WHITE)
-    draw.text((30, 180), f"SALE: ${discounted}",
+    draw.text((30, 177), f"SALE: ${discounted}",
             fill=RED if money < discounted else "yellow")
 
     # 보유 금액
-    draw.text((30, 200), f"MONEY: ${money}", fill=WHITE)
+    draw.text((30, 197), f"MONEY: ${money}", fill=WHITE)
 
     # 조작 안내
 #    draw.text((30, 190), "A: BUY   B: SKIP", fill=WHITE)
-    draw.text((30, 215), "Press [A] to Buy  Press [B] for Next Stage", fill=WHITE)
+    draw.text((30, 212), "Press [A] to Buy  Press [B] for Next Stage", fill=WHITE)
 
     return img
 

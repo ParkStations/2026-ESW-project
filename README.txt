@@ -1,7 +1,7 @@
 git pull origin no-pygame
 
 git add .
-git commit -m "-설명-"
+git commit -m "update"
 git push origin no-pygame
 
 sudo shutdown -h now
