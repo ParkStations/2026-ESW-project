@@ -1,5 +1,5 @@
-#import pi_io as io
-import pc_io as io
+import pi_io as io
+#import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS

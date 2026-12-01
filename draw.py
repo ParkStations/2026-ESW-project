@@ -26,7 +26,7 @@ def draw_field(enemies, shots, camera_y):
 
     # 탄착점
     for sx, sy, _ in shots:
-        draw.ellipse((sx - 1, sy - 1, sx + 1, sy + 1), fill=WHITE)
+        draw.ellipse((sx - 2, sy - 2, sx + 2, sy + 2), fill=WHITE)
     
     # 플레이어
     if enemies and "boss" in enemies[0]["name"]:
@@ -52,9 +52,11 @@ def draw_ui(img, cross_x, cross_y, r, current_gun, hit_timer, camera_y):
         cross_x += dx
         cross_y += dy
         draw.ellipse((cross_x - r , cross_y - r, cross_x + r, cross_y + r), 
-            outline=RED if hit_timer > 0 else GREEN, width=1)
-        draw.point((cross_x, cross_y), 
-            fill=RED if hit_timer > 0 else GREEN)
+            outline=WHITE if hit_timer > 0 else GREEN, width=2)
+        draw.ellipse((cross_x - 1 , cross_y - 1, cross_x + 1, cross_y + 1), 
+            fill=WHITE if hit_timer > 0 else GREEN)
+#        draw.point((cross_x, cross_y), 
+#            fill=WHITE if hit_timer > 0 else GREEN)
 
     # 현재 총
     draw.text((30 + dx , 200 + dy), f'{current_gun["id"]}', fill=WHITE, font = FONT_15)
