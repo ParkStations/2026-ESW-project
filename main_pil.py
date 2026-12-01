@@ -179,7 +179,7 @@ def frame():
         # 적 공격 (엄폐 중에도 계속)
         player_hp, damaged = enemy_attack(enemies, is_in_cover, dt, player_hp)
         if damaged:
-            hit_timer = 0.2
+            hit_timer = 0.15
         else:
             hit_timer = max(0.0, hit_timer - dt)
 
