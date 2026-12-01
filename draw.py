@@ -1,3 +1,5 @@
+import random
+
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 from config import GREEN, RED, WHITE, YELLOW, WIDTH, HEIGHT
 from assets import BACKGROUNDS, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, ITEMS
@@ -6,10 +8,8 @@ FONT_25 = ImageFont.load_default(size=25)
 FONT_15 = ImageFont.load_default(size=15)
 
 
-def draw_playing(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
+def draw_field(enemies, shots, camera_y):
     img = BACKGROUNDS["playing"].copy()
-
-    # 배경에 고정
     draw = ImageDraw.Draw(img)
 
     # 적
@@ -27,12 +27,7 @@ def draw_playing(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
     # 탄착점
     for sx, sy, _ in shots:
         draw.ellipse((sx - 1, sy - 1, sx + 1, sy + 1), fill=WHITE)
-
-    # 조준점
-    if camera_y == 0:
-        draw.ellipse((cross_x - r, cross_y - r, cross_x + r, cross_y + r), outline=GREEN, width=1)
-        draw.point((cross_x, cross_y), fill=GREEN)
-
+    
     # 플레이어
     if enemies and "boss" in enemies[0]["name"]:
         img.paste(PLAYER_IDLE, (-50, 60), PLAYER_IDLE)
@@ -42,15 +37,38 @@ def draw_playing(enemies, cross_x, cross_y, r, shots, current_gun, camera_y):
         (0, int(camera_y), WIDTH, HEIGHT + int(camera_y))  # (왼, 위, 오, 아래)
     )
 
-    # 카메라에 고정 (UI)
+    return img
+
+
+def draw_ui(img, cross_x, cross_y, r, current_gun, hit_timer, camera_y):
     draw = ImageDraw.Draw(img)
 
+    # 피격 시 UI 흔들림
+    dx = random.randint(-4, 4) if hit_timer > 0 else 0
+    dy = random.randint(-4, 4) if hit_timer > 0 else 0
+
+    # 조준점
+    if camera_y == 0:
+        cross_x += dx
+        cross_y += dy
+        draw.ellipse((cross_x - r , cross_y - r, cross_x + r, cross_y + r), 
+            outline=RED if hit_timer > 0 else GREEN, width=1)
+        draw.point((cross_x, cross_y), 
+            fill=RED if hit_timer > 0 else GREEN)
+
     # 현재 총
-    draw.text((30, 200), f'{current_gun["id"]}', fill=WHITE, font = FONT_15)
-    img.paste(ITEMS[current_gun["id"]], (10, 180), ITEMS[current_gun["id"]])
+    draw.text((30 + dx , 200 + dy), f'{current_gun["id"]}', fill=WHITE, font = FONT_15)
+    img.paste(ITEMS[current_gun["id"]], (10 + dx, 180 + dy), ITEMS[current_gun["id"]])
 
     # 실린더 (남은 탄 수)
-    img.paste(CYLINDERS[current_gun["ammo"]], (170, 170), CYLINDERS[current_gun["ammo"]])
+    img.paste(CYLINDERS[current_gun["ammo"]], (170 + dx, 170 + dy), CYLINDERS[current_gun["ammo"]])
+
+    return img
+
+
+def draw_playing(enemies, shots, cross_x, cross_y, r, current_gun, camera_y):
+    img = draw_field(enemies, shots, camera_y)
+    img = draw_ui(img, camera_y, cross_x, cross_y, r, current_gun)
 
     return img
 

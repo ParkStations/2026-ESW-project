@@ -99,7 +99,8 @@ def update_enemies(enemies, dt):
 
     return enemies
 
-def enemy_attack(enemies, player_hp, dt, is_in_cover):
+def enemy_attack(enemies, is_in_cover, dt, player_hp):
+    damaged = False
     for enemy in enemies:
         if enemy["state"] != "idle":
             continue
@@ -114,10 +115,11 @@ def enemy_attack(enemies, player_hp, dt, is_in_cover):
 
             if random.random() < accuracy:
                 player_hp -= enemy["attack_damage"]
+                damaged = True
                 print("적 공격 성공! hp:", player_hp)
             else:
                 print("적 공격 실패! hp:", player_hp)
 
             enemy["attack_timer"] = enemy["attack_interval"]
 
-    return player_hp
+    return player_hp, damaged

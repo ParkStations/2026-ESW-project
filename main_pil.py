@@ -7,7 +7,7 @@ from assets import BACKGROUNDS
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
-from draw import draw_playing, draw_clear, draw_intermission, apply_grayscale, update_fade
+from draw import draw_field, draw_ui, draw_clear, draw_intermission, apply_grayscale, update_fade
 from stage import spawn_enemies, advance_phase, random_stage, check_result
 from reward import calculate_reward, get_fame_rank
 from shop import random_shop, get_shop_price, buy_item, upgrade
@@ -22,6 +22,7 @@ fade_dir = 1
 
 # 플레이어
 max_hp = 100
+hit_timer = 0
 
 # 입력
 pressed = io.pressed
@@ -110,7 +111,7 @@ def frame():
 
     global state, next_state, loading, load_timer, fade_dir, img
     global stage, phase, current_stage, enemies
-    global max_hp, player_hp, rank, reward_given
+    global max_hp, player_hp, hit_timer, rank, reward_given
     global shop_item, discounted
 
     global x, y, r, wobble_vx, wobble_vy, wobble_ay, camera_y
@@ -137,6 +138,13 @@ def frame():
             camera_y = min(160, camera_y + 70) if "B" in pressed else max(0, camera_y - 70)
 
         is_in_cover = bool(camera_y == 160)
+
+        # 적 공격 (엄폐 중에도 계속)
+        player_hp, damaged = enemy_attack(enemies, is_in_cover, dt, player_hp)
+        if damaged:
+            hit_timer = 0.15
+        else:
+            hit_timer = max(0.0, hit_timer - dt)
 
         # 전환 중
         if 0 < camera_y < 160:
@@ -175,15 +183,13 @@ def frame():
         shots = update_shots(shots)
         enemies = update_enemies(enemies, dt)
 
-        # 적 공격 (엄폐 중에도 계속)
-        player_hp = enemy_attack(enemies, player_hp, dt, is_in_cover)
-
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
 
         # 화면 생성
-        img = draw_playing(enemies, x, y, r, shots, current_gun, camera_y)
-        img = apply_grayscale(img, player_hp / max_hp)
+        img = draw_field(enemies, shots, camera_y)
+        img = draw_ui(img, x, y, r, current_gun, hit_timer, camera_y)
+#        img = apply_grayscale(img, player_hp / max_hp)
 
         # 승패 판정
         state, loading = check_result(player_hp, enemies, phase, state, loading)
