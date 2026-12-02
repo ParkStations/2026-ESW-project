@@ -43,8 +43,10 @@ def hit_part(hit_x, hit_y, enemy):
 
 def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
     gun = GUNS[current_gun["id"]]
+    
     fire_cooldown = gun["fire_interval"]
     current_gun["ammo"] -= 1
+    stage_record["total_shots"] += 1
 
     hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
     shots.append([hit_x, hit_y, 30])
@@ -56,6 +58,8 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
         part = hit_part(hit_x, hit_y, enemy)
 
         if part:
+            stage_record["hit_shots"] += 1
+
             damage = gun["damage"] + current_gun["upgrade"]
             enemy["hp"] -= damage * PART_MULT[part]
             print(part, "hp:", enemy["hp"])
@@ -89,6 +93,7 @@ def update_shots(shots):
         shot[2] -= 1
 
     return [shot for shot in shots if shot[2] > 0]
+    
 
 def update_enemies(enemies, dt):
     for enemy in enemies:
@@ -99,6 +104,7 @@ def update_enemies(enemies, dt):
 
     return enemies
 
+
 def enemy_attack(enemies, is_in_cover, dt, player_hp):
     damaged = False
     for enemy in enemies:
@@ -108,10 +114,7 @@ def enemy_attack(enemies, is_in_cover, dt, player_hp):
         enemy["attack_timer"] -= dt
 
         if enemy["attack_timer"] <= 0:
-            if is_in_cover:
-                accuracy = enemy["attack_accuracy"] / 3
-            else:
-                accuracy = enemy["attack_accuracy"]
+            accuracy = enemy["attack_accuracy"] / 3 if is_in_cover else enemy["attack_accuracy"]
 
             if random.random() < accuracy:
                 player_hp -= enemy["attack_damage"]

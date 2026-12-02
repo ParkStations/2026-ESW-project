@@ -15,7 +15,7 @@ RADIUS_MIN = 2
 RADIUS_MAX = 25
 
 # 입력
-DOUBLE_TAP_TIME = 0.25
+DOUBLE_TAP_TIME = 0.40
 
 # 전투
 PART_MULT = {"head": 100, "arm": 2, "body": 1}
@@ -51,19 +51,20 @@ GUNS = {
 }
 
 HP_RANKS = [
-    (0.7, GREEN),
+    (0.6, GREEN),
     (0.3, YELLOW),
     (0.0, RED)
 ]
 
 # 적 종류
-MOB_TYPES = {
+ENEMY_TYPES = {
+    # MOB
     "outlaw": {                                # 느린 공속, 높은 공격력
         "zones": {
             "head": (0.38, 0.63, 0.08, 0.19),  # (왼, 오른, 위, 아래)
             "arm": (0.02, 0.23, 0.21, 0.58)
         },
-        "hp": 2,
+        "hp": 4,
         "attack_interval": 3.0,
         "attack_damage": 4,
         "attack_accuracy": 0.4,
@@ -73,7 +74,7 @@ MOB_TYPES = {
             "head": (0.38, 0.60, 0.07, 0.16),
             "arm": (0.03, 0.24, 0.19, 0.55)
         },
-        "hp": 2,
+        "hp": 3,
         "attack_interval": 2.0,
         "attack_damage": 2,
         "attack_accuracy": 0.5,
@@ -83,41 +84,42 @@ MOB_TYPES = {
             "head": (0.40, 0.62, 0.06, 0.15),
             "arm": (0.03, 0.24, 0.19, 0.55)
         },
-        "hp": 1,
+        "hp": 2,
         "attack_interval": 1.0,
         "attack_damage": 1,
         "attack_accuracy": 0.6,
     },
-        "outlaw_boss": {                           # 느린 공속, 높은 공격력
-            "zones": {
-                "head": (0.43, 0.65, 0.11, 0.20),  # (왼, 오른, 위, 아래)
-                "arm": (0.02, 0.27, 0.19, 0.55)
-            },
-            "hp": 7,
-            "attack_interval": 1.1,
-            "attack_damage": 29,
-            "attack_accuracy": 0.7,
+    # BOSS
+    "outlaw_boss": {                           # 느린 공속, 높은 공격력
+        "zones": {
+            "head": (0.43, 0.65, 0.11, 0.20),
+            "arm": (0.02, 0.27, 0.19, 0.55)
         },
-        "bandido_boss": {                          # 밸런스
-            "zones": {
-                "head": (0.43, 0.64, 0.07, 0.16),  # (왼, 오른, 위, 아래)
-                "arm": (0.01, 0.27, 0.16, 0.49)
-            },
-            "hp": 6,
-            "attack_interval": 1.0,
-            "attack_damage": 22,
-            "attack_accuracy": 0.8,
+        "hp": 7,
+        "attack_interval": 1.1,
+        "attack_damage": 29,
+        "attack_accuracy": 0.7,
+    },
+    "bandido_boss": {                          # 밸런스
+        "zones": {
+            "head": (0.43, 0.64, 0.07, 0.16),
+            "arm": (0.01, 0.27, 0.16, 0.49)
         },
-        "brave_boss": {                            # 빠른 공속, 낮은 공격력
-            "zones": {
-                "head": (0.40, 0.59, 0.12, 0.20),  # (왼, 오른, 위, 아래)
-                "arm": (0.02, 0.27, 0.20, 0.50)
-            },
-            "hp": 5,
-            "attack_interval": 0.7,
-            "attack_damage": 12,
-            "attack_accuracy": 1.0,
+        "hp": 6,
+        "attack_interval": 1.0,
+        "attack_damage": 22,
+        "attack_accuracy": 0.8,
+    },
+    "brave_boss": {                            # 빠른 공속, 낮은 공격력
+        "zones": {
+            "head": (0.40, 0.59, 0.12, 0.20),
+            "arm": (0.02, 0.27, 0.20, 0.50)
         },
+        "hp": 5,
+        "attack_interval": 0.7,
+        "attack_damage": 12,
+        "attack_accuracy": 1.0,
+    },
     }
 
 # 현상금 배율

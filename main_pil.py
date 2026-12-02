@@ -1,5 +1,5 @@
-import pi_io as io
-#import pc_io as io
+#import pi_io as io
+import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS
@@ -7,9 +7,9 @@ from assets import BACKGROUNDS
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
 from combat import fire_shot, update_shots, update_enemies, enemy_attack
-from draw import draw_field, draw_ui, draw_clear, draw_intermission, apply_grayscale, update_fade
+from draw import draw_field, draw_ui, draw_gameover, draw_clear, draw_intermission, apply_grayscale, update_fade
 from stage import spawn_enemies, advance_phase, random_stage, check_result
-from reward import calculate_reward, get_fame_rank
+from reward import update_record, get_fame_rank
 from shop import random_shop, get_shop_price, buy_item, upgrade
 
 # 게임 상태
@@ -47,12 +47,25 @@ current_stage = random_stage()
 enemies = spawn_enemies(current_stage[phase], stage)
 
 # 보상
-player_record = {"money": 0, "fame": 0}
+player_record = {
+    "money": 0,
+    "fame": 0,
+
+    "total_bounty": 0,
+    "kills": 0,
+    "captures": 0,
+
+    "total_shots": 0,
+    "hit_shots": 0
+}
 stage_record = {
     "bodyshot": 0,
     "headshot": 0,
     "disarmed": 0,
-    "boss_kill_type": None
+    "boss_kill_type": None,
+
+    "total_shots": 0,
+    "hit_shots": 0
 }
 
 # 초기화
@@ -96,7 +109,10 @@ def reset_stage():
         "bodyshot": 0,
         "headshot": 0,
         "disarmed": 0,
-        "boss_kill_type": None
+        "boss_kill_type": None,
+
+        "total_shots": 0,
+        "hit_shots": 0
     })
     reward_given = False
 
@@ -132,7 +148,7 @@ def frame():
             next_state = "playing"
             loading = True
 
-    # 교전
+    # 플레이
     elif state == "playing":
         if enemies and not ("boss" in enemies[0]["name"]):
             camera_y = min(160, camera_y + 800 * dt) if "B" in pressed else max(0, camera_y - 800 * dt)
@@ -186,24 +202,20 @@ def frame():
         # 반지름 변화
         r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
 
+        # 승패 판정
+        state, loading = check_result(player_hp, enemies, phase, state, loading)
+
         # 화면 생성
         img = draw_field(enemies, shots, camera_y)
         img = draw_ui(img, x, y, r, (player_hp/max_hp), current_gun, hit_timer, camera_y)
-#        img = apply_grayscale(img, player_hp / max_hp)
-
-        # 승패 판정
-        state, loading = check_result(player_hp, enemies, phase, state, loading)
 
     # 클리어 (전투 화면 배경)
     elif state == "clear":
         if not reward_given:
-            money, fame = calculate_reward(stage_record)
-
-            player_record["money"] += money
-            player_record["fame"] += fame
+            money, fame = update_record(player_record, stage_record)
+            rank = get_fame_rank(player_record["fame"])
             reward_given = True
 
-            rank = get_fame_rank(player_record["fame"])
             img = draw_clear(img, player_record, money, fame, rank)
 
             print("돈",player_record["money"], " 명성", player_record["fame"] )
@@ -213,6 +225,16 @@ def frame():
 
     # 게임 오버
     elif state == "gameover":
+        img = draw_gameover(img)
+
+#        if "B" in just_pressed and not loading:
+#            next_state = "title"
+#            loading = True
+
+#        elif "A" in just_pressed and not loading:
+#            next_state = "playing"
+#            loading = True
+
         if "start" in just_pressed:
             io.close()
             return

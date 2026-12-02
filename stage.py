@@ -1,4 +1,4 @@
-from config import MOB_TYPES, WIDTH, HEIGHT
+from config import ENEMY_TYPES, WIDTH, HEIGHT
 from assets import ENEMY
 import random
 
@@ -20,7 +20,7 @@ def is_overlap(w, h, cx, cy, cw, ch, positions, scales):
 
 
 def random_phase(name):
-    count = random.randint(3, 5)
+    count = random.randint(1, 1)
     positions = []
     scales = []
 
@@ -54,7 +54,7 @@ def random_stage():
     for _ in range(3):
         STAGE.append(random_phase(mob_name))
 
-    # STAGE[3] = 보스
+    # boss
     bx, by = random.randint(90, 150), random.randint(20, 50)
     STAGE.append({   
         "mobs": (f"{mob_name}_boss", 1),
@@ -69,7 +69,7 @@ def spawn_enemies(current_phase, stage):
     enemies = []
 
     mob_name, count = current_phase["mobs"]
-    mob_data = MOB_TYPES[mob_name]
+    mob_data = ENEMY_TYPES[mob_name]
 
     hp_bonus, damage_bonus, delay_bonus = stage_level(stage, mob_data)
     if "boss" in mob_name:
@@ -134,7 +134,7 @@ def check_result(player_hp, enemies, phase, state, loading):
 
 
 def stage_level(stage, mob_data):
-    hp_bonus = mob_data["hp"] * (0.05 * stage)
+    hp_bonus = mob_data["hp"] * (0.13 * stage)
     damage_bonus = mob_data["attack_damage"] * (0.1 * stage)
     delay_bonus = -(0.05 * stage)
 

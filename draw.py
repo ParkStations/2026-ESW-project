@@ -41,6 +41,9 @@ def draw_field(enemies, shots, camera_y):
 
 
 def draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y):
+    if hp_ratio <= 0:
+        return img
+
     draw = ImageDraw.Draw(img)
 
     # 피격 시 UI 흔들림
@@ -71,9 +74,30 @@ def draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y
     return img
 
 
-def draw_playing(enemies, shots, cross_x, cross_y, r, current_gun, camera_y):
+def draw_playing(enemies, shots, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y):
     img = draw_field(enemies, shots, camera_y)
-    img = draw_ui(img, camera_y, cross_x, cross_y, r, current_gun)
+    img = draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y)
+
+    return img
+
+
+def draw_gameover(img, player_record, stage):
+    img = apply_grayscale(img, 0)
+    draw = ImageDraw.Draw(img)
+
+    draw.text((73, 20), 'Wasted', fill=WHITE, font = FONT_25)
+
+    # 이 사이에 플레이어 스텟
+    accuracy = player_record[hit_shots] / player_record[total_shots]
+
+    draw.text((75, 135), f"{player_record["total_bounty"]}", fill=WHITE, font = FONT_15)
+    draw.text((75, 135), f"{item}", fill=WHITE, font = FONT_15)  # 명성
+    draw.text((75, 135), f"{stage}", fill=WHITE, font = FONT_15)
+    draw.text((75, 135), f"{player_record["kills"]}", fill=WHITE, font = FONT_15)
+    draw.text((75, 135), f"{player_record["captures"]}", fill=WHITE, font = FONT_15)
+    draw.text((75, 135), f"{accuracy}", fill=WHITE, font = FONT_15)
+
+    draw.text((22, 190), "[A] to Reload [B] to Surrender", fill=WHITE, font = FONT_15)
 
     return img
 
@@ -82,11 +106,17 @@ def draw_clear(img, player_record, money, fame, rank):
     img = img.copy()
     draw = ImageDraw.Draw(img)
 
+    # 클리어 문구
+    draw.text((42, 40), 'Stage  Passed', fill=WHITE, font = FONT_25)
+
     # 돈
-    draw.text((35, 80), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
+    draw.text((35, 110), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
+#    draw.text((35, 80), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
+
 
     # 명성
-    draw.text((35, 120), f'{rank}  (+{fame})', fill=WHITE, font = FONT_25)
+    draw.text((35, 140), f'{rank}  (+{fame})', fill=WHITE, font = FONT_25)
+#    draw.text((35, 120), f'{rank}  (+{fame})', fill=WHITE, font = FONT_25)
 
     return img
 
@@ -116,12 +146,9 @@ def draw_intermission(item, price, discounted, money):
 
 
 def apply_grayscale(img, ratio):
-    # 체력 비율 계산 (0.0 ~ 1.0)
     ratio = max(0, min(1, ratio))
-
-    # 화면의 채도 조절
     enhancer = ImageEnhance.Color(img)
-    img = enhancer.enhance(max(0, ratio - 0.1) / 0.9)
+    img = enhancer.enhance(ratio)
 
     return img
 
