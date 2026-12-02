@@ -18,7 +18,7 @@ RADIUS_MAX = 25
 DOUBLE_TAP_TIME = 0.40
 
 # 전투
-PART_MULT = {"head": 100, "arm": 2, "body": 1}
+PART_MULT = {"head": 100, "arm": 1.5, "body": 1}
 
 GUNS = {
     "Schofield": {            # S&W M3
@@ -46,7 +46,7 @@ GUNS = {
         "bloom": 10,
         "recovery": 0.5,
         "fire_interval": 0.8,
-        "reload_time": 0.9,
+        "reload_time": 0.7,
     },
 }
 
@@ -95,7 +95,7 @@ ENEMY_TYPES = {
             "head": (0.43, 0.65, 0.11, 0.20),
             "arm": (0.02, 0.27, 0.19, 0.55)
         },
-        "hp": 7,
+        "hp": 12,
         "attack_interval": 1.1,
         "attack_damage": 29,
         "attack_accuracy": 0.7,
@@ -105,7 +105,7 @@ ENEMY_TYPES = {
             "head": (0.43, 0.64, 0.07, 0.16),
             "arm": (0.01, 0.27, 0.16, 0.49)
         },
-        "hp": 6,
+        "hp": 9,
         "attack_interval": 1.0,
         "attack_damage": 22,
         "attack_accuracy": 0.8,
@@ -115,7 +115,7 @@ ENEMY_TYPES = {
             "head": (0.40, 0.59, 0.12, 0.20),
             "arm": (0.02, 0.27, 0.20, 0.50)
         },
-        "hp": 5,
+        "hp": 7,
         "attack_interval": 0.7,
         "attack_damage": 12,
         "attack_accuracy": 1.0,

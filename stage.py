@@ -20,7 +20,7 @@ def is_overlap(w, h, cx, cy, cw, ch, positions, scales):
 
 
 def random_phase(name):
-    count = random.randint(1, 1)
+    count = random.randint(3, 4)
     positions = []
     scales = []
 

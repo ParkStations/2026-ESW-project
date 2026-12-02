@@ -92,7 +92,7 @@ def reset_game():
     global stage, phase, current_stage, enemies
 
     # 플레이어
-    max_hp = 1
+    max_hp = 100
     rank = "Unknown"
 
     # 플레이어 누적 기록
