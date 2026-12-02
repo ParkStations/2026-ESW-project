@@ -81,23 +81,33 @@ def draw_playing(enemies, shots, cross_x, cross_y, r, hp_ratio, current_gun, hit
     return img
 
 
-def draw_gameover(img, player_record, stage):
+def draw_gameover(img, player_record, fame_rank, stage):
     img = apply_grayscale(img, 0)
     draw = ImageDraw.Draw(img)
 
     draw.text((73, 20), 'Wasted', fill=WHITE, font = FONT_25)
 
-    # 이 사이에 플레이어 스텟
-    accuracy = player_record["hit_shots"] / player_record["total_shots"]
+    # player record
+    hits, total = player_record["hit_shots"], player_record["total_shots"]
+    accuracy = (hits / total * 100) if total else 0
 
-    draw.text((75, 30), f"Total bounty{player_record["total_bounty"]}", fill=WHITE, font = FONT_15)
-    draw.text((75, 50), f"{item}", fill=WHITE, font = FONT_15)  # 명성
+    draw.text((25, 60), "Total Bounty", fill=WHITE, font = FONT_15)
+    draw.text((150, 60), f'${player_record["total_bounty"]}', fill=WHITE, font = FONT_15)
 
-    draw.text((75, 70), f"{stage}", fill=WHITE, font = FONT_15)
-    draw.text((75, 90), f"Kills {player_record["kills"]}", fill=WHITE, font = FONT_15)
-    draw.text((75, 110), f"Captures {player_record["captures"]}", fill=WHITE, font = FONT_15)
-    
-    draw.text((75, 130), f" Accuracy {accuracy}", fill=WHITE, font = FONT_15)
+    draw.text((25, 80), "Fame", fill=WHITE, font = FONT_15)
+    draw.text((150, 80), f'{fame_rank}', fill=WHITE, font = FONT_15)
+
+    draw.text((25, 100), "Gangs Cleared", fill=WHITE, font = FONT_15)
+    draw.text((150, 100), f'{stage}', fill=WHITE, font = FONT_15)
+
+    draw.text((25, 120), "Enemies Killed", fill=WHITE, font = FONT_15)
+    draw.text((150, 120), f'{player_record["kills"]}', fill=WHITE, font = FONT_15)
+
+    draw.text((25, 140), "Enemies Captured", fill=WHITE, font = FONT_15)
+    draw.text((150, 140), f'{player_record["captures"]}', fill=WHITE, font = FONT_15)
+
+    draw.text((25, 160), "Accuracy", fill=WHITE, font = FONT_15)
+    draw.text((150, 160), f'{accuracy:.2f}%', fill=WHITE, font = FONT_15)
 
     draw.text((22, 190), "[A] to Reload [B] to Surrender", fill=WHITE, font = FONT_15)
 
@@ -109,7 +119,7 @@ def draw_clear(img, player_record, money, fame, rank):
     draw = ImageDraw.Draw(img)
 
     # 클리어 문구
-    draw.text((42, 40), 'Stage  Passed', fill=WHITE, font = FONT_25)
+    draw.text((42, 40), "Stage  Passed", fill=WHITE, font = FONT_25)
 
     # 돈
     draw.text((35, 110), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
@@ -130,16 +140,16 @@ def draw_intermission(item, price, discounted, money):
     draw = ImageDraw.Draw(img)
 
     # 상품 이름
-    draw.text((75, 135), f"{item}", fill=WHITE, font = FONT_15)
+    draw.text((75, 135), f'{item}', fill=WHITE, font = FONT_15)
 
     # 가격
-    draw.text((75, 160), f"price ${price}",
+    draw.text((75, 160), f'price ${price}',
             fill=RED if money < price else WHITE)
-    draw.text((75, 170), f"SALE ${discounted}",
+    draw.text((75, 170), f'SALE ${discounted}',
             fill=RED if money < discounted else YELLOW, font = FONT_15)
 
     # 보유 금액
-    draw.text((22, 192), f"${money}", fill=WHITE, font = FONT_15)
+    draw.text((22, 192), f'${money}', fill=WHITE, font = FONT_15)
 
     # 조작 안내
     draw.text((22, 213), "[A] to Buy  [B] for Next Stage", fill=WHITE, font = FONT_15)

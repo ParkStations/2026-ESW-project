@@ -1,8 +1,8 @@
-#import pi_io as io
-import pc_io as io
+import pi_io as io
+#import pc_io as io
 import time
 
-from config import GUNS, FRAME_MS
+from config import GUNS, FRAME_MS, SHOP_ITEMS
 from assets import BACKGROUNDS
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
 from gun import can_fire, switch_gun, reload_gun
@@ -20,61 +20,25 @@ loading = False
 load_timer = 1.0
 fade_dir = 1
 
-# 플레이어
-max_hp = 100
-hit_timer = 0
-
 # 입력
 pressed = io.pressed
 just_pressed = io.just_pressed
-last = {"key": None, "time": 0}
-
-# 인벤토리
-inventory = [
-    {"id": "Cattleman", "ammo": 0, "upgrade": 0},
-#    {"id": "Schofield", "ammo": 0, "upgrade": 0},
-#    {"id": "Ranger", "ammo": 0, "upgrade": 0}    
-]
-holding = 0
-current_gun = inventory[holding]
+last = {}
 
 # 탄착점
 shots = []
 
-# 스테이지
-stage, phase = 0, 0
-current_stage = random_stage()
-enemies = spawn_enemies(current_stage[phase], stage)
-
-# 보상
-player_record = {
-    "money": 0,
-    "fame": 0,
-
-    "total_bounty": 0,
-    "kills": 0,
-    "captures": 0,
-
-    "total_shots": 0,
-    "hit_shots": 0
-}
-stage_record = {
-    "bodyshot": 0,
-    "headshot": 0,
-    "disarmed": 0,
-    "boss_kill_type": None,
-
-    "total_shots": 0,
-    "hit_shots": 0
-}
+# 기록
+player_record = {}
+stage_record = {}
 
 # 초기화
 def reset_phase():
     global x, y, r
     global wobble_vx, wobble_vy, wobble_ay
-    global phase, fire_cooldown, reload_timer
-    global dash, moving, fired
-    global camera_y
+    global fire_cooldown, reload_timer, fired
+    global dash, moving
+    global camera_y, hit_timer
 
     # 조준점
     x, y, r = 120.0, 120.0, 15
@@ -96,7 +60,9 @@ def reset_phase():
 
     # 화면
     camera_y = 0
+    hit_timer = 0
     shots.clear()
+
 
 def reset_stage():
     global player_hp, reward_given, shop_item
@@ -119,8 +85,50 @@ def reset_stage():
     # 상점 초기화
     shop_item = None
 
-# 시간
-last_time = time.perf_counter()
+
+def reset_game():
+    global max_hp, rank
+    global inventory, holding, current_gun
+    global stage, phase, current_stage, enemies
+
+    # 플레이어
+    max_hp = 1
+    rank = "Unknown"
+
+    # 플레이어 누적 기록
+    player_record.update({
+        "money": 0,
+        "fame": 0,
+
+        "total_bounty": 0,
+        "kills": 0,
+        "captures": 0,
+
+        "total_shots": 0,
+        "hit_shots": 0
+    })
+
+    # 상점
+    for item in SHOP_ITEMS.values():
+        if "purchased" in item:
+            item["purchased"] = 0
+
+    # 인벤토리
+    inventory = [
+        {"id": "Cattleman", "ammo": 0, "upgrade": 0}
+    ]
+    holding = 0
+    current_gun = inventory[holding]
+
+    # 스테이지
+    stage, phase = 0, 0
+    current_stage = random_stage()
+    enemies = spawn_enemies(current_stage[phase], stage)
+
+    # 하위 초기화
+    reset_stage()
+    reset_phase()
+
 
 def frame():
     global last_time
@@ -208,6 +216,7 @@ def frame():
         # 화면 생성
         img = draw_field(enemies, shots, camera_y)
         img = draw_ui(img, x, y, r, (player_hp/max_hp), current_gun, hit_timer, camera_y)
+        img = draw_gameover(img, player_record, rank, stage) if state == "gameover" else img
 
     # 클리어 (전투 화면 배경)
     elif state == "clear":
@@ -225,20 +234,24 @@ def frame():
 
     # 게임 오버
     elif state == "gameover":
-        img = draw_gameover(img)
-
-#        if "B" in just_pressed and not loading:
-#            next_state = "title"
-#            loading = True
-
-#        elif "A" in just_pressed and not loading:
-#            next_state = "playing"
-#            loading = True
-
-        if "start" in just_pressed:
+        if "start" in just_pressed and not loading:
             io.close()
             return
-    
+
+        elif "B" in just_pressed and not loading:
+            next_state = "title"
+            loading = True
+
+        elif "A" in just_pressed and not loading:
+            phase = 0
+            enemies = spawn_enemies(current_stage[phase], stage)
+
+            reset_stage()
+            reset_phase()
+
+            next_state = "playing"
+            loading = True
+
     # 상점
     elif state == "intermission":
         if not shop_item:
@@ -286,6 +299,9 @@ def frame():
                 if stage != prev_stage:
                     reset_stage()
 
+            elif state == "gameover" and next_state == "title":
+                reset_game()
+
             state = next_state
 
         # 페이드인 완료
@@ -302,8 +318,9 @@ def frame():
     io.after(FRAME_MS, frame)
 
 # 게임 실행
-reset_phase()
-reset_stage()
+reset_game()
+
+last_time = time.perf_counter()
 
 frame()
 io.run()

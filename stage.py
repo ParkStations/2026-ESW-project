@@ -57,7 +57,7 @@ def random_stage():
     # boss
     bx, by = random.randint(90, 150), random.randint(20, 50)
     STAGE.append({   
-        "mobs": (f"{mob_name}_boss", 1),
+        "mobs": (f'{mob_name}_boss', 1),
         "positions": [(bx, by)],
         "scales": [1.0],
         })
