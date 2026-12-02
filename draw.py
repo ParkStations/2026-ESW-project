@@ -88,14 +88,16 @@ def draw_gameover(img, player_record, stage):
     draw.text((73, 20), 'Wasted', fill=WHITE, font = FONT_25)
 
     # 이 사이에 플레이어 스텟
-    accuracy = player_record[hit_shots] / player_record[total_shots]
+    accuracy = player_record["hit_shots"] / player_record["total_shots"]
 
-    draw.text((75, 135), f"{player_record["total_bounty"]}", fill=WHITE, font = FONT_15)
-    draw.text((75, 135), f"{item}", fill=WHITE, font = FONT_15)  # 명성
-    draw.text((75, 135), f"{stage}", fill=WHITE, font = FONT_15)
-    draw.text((75, 135), f"{player_record["kills"]}", fill=WHITE, font = FONT_15)
-    draw.text((75, 135), f"{player_record["captures"]}", fill=WHITE, font = FONT_15)
-    draw.text((75, 135), f"{accuracy}", fill=WHITE, font = FONT_15)
+    draw.text((75, 30), f"Total bounty{player_record["total_bounty"]}", fill=WHITE, font = FONT_15)
+    draw.text((75, 50), f"{item}", fill=WHITE, font = FONT_15)  # 명성
+
+    draw.text((75, 70), f"{stage}", fill=WHITE, font = FONT_15)
+    draw.text((75, 90), f"Kills {player_record["kills"]}", fill=WHITE, font = FONT_15)
+    draw.text((75, 110), f"Captures {player_record["captures"]}", fill=WHITE, font = FONT_15)
+    
+    draw.text((75, 130), f" Accuracy {accuracy}", fill=WHITE, font = FONT_15)
 
     draw.text((22, 190), "[A] to Reload [B] to Surrender", fill=WHITE, font = FONT_15)
 
