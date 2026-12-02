@@ -1,5 +1,5 @@
-import pi_io as io
-#import pc_io as io
+#import pi_io as io
+import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS, SHOP_ITEMS
@@ -115,7 +115,9 @@ def reset_game():
 
     # 인벤토리
     inventory = [
-        {"id": "Cattleman", "ammo": 0, "upgrade": 0}
+        {"id": "Cattleman", "ammo": 0, "upgrade": 0},
+        {"id": "Ranger", "ammo": 0, "upgrade": 0},
+        {"id": "Schofield", "ammo": 0, "upgrade": 0}
     ]
     holding = 0
     current_gun = inventory[holding]
@@ -158,8 +160,16 @@ def frame():
 
     # 플레이
     elif state == "playing":
-        if enemies and not ("boss" in enemies[0]["name"]):
+        is_boss = bool(enemies and "boss" in enemies[0]["name"])
+
+        if not is_boss:
             camera_y = min(160, camera_y + 800 * dt) if "B" in pressed else max(0, camera_y - 800 * dt)
+
+        if is_boss and "B" in pressed:
+            moving, dash, fired = False, False, False
+
+            holding, reload_timer = switch_gun(holding, len(inventory), just_pressed, reload_timer)
+            current_gun = inventory[holding]
 
         is_in_cover = bool(camera_y == 160)
 

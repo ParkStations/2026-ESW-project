@@ -136,6 +136,6 @@ def check_result(player_hp, enemies, phase, state, loading):
 def stage_level(stage, mob_data):
     hp_bonus = mob_data["hp"] * (0.13 * stage)
     damage_bonus = mob_data["attack_damage"] * (0.1 * stage)
-    delay_bonus = -(0.05 * stage)
+    delay_bonus = -(0.09 * stage)
 
     return hp_bonus, damage_bonus, delay_bonus
