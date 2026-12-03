@@ -44,7 +44,6 @@ def random_phase(name):
         "mobs": (name, len(positions)),
         "positions": positions,
         "scales": scales,
-#        "first_attack_delay": 3.0
     }
 
 def random_stage():
@@ -72,31 +71,28 @@ def spawn_enemies(current_phase, stage):
     mob_data = ENEMY_TYPES[mob_name]
 
     hp_bonus, damage_bonus, delay_bonus = stage_level(stage, mob_data)
-    if "boss" in mob_name:
-        first_attack_delay = max(1.0, (4.5 - delay_bonus))
-    else:
-        first_attack_delay = 3.0
+    first_attack_delay = max(1.0, (4.5 - delay_bonus)) if "boss" in mob_name else random.uniform(2.0, 4.0)
 
     for i in range(count):
         x, y = current_phase["positions"][i]
         scale = current_phase["scales"][i]
         enemies.append({
-                # 변화 X
-                "name": mob_name,
-                "zones": mob_data["zones"],
-                # 페이즈마다 변화
-                "x": x, "y": y,
-                "scale": scale,
-                # 실시간
-                "hp": mob_data["hp"] + hp_bonus,
-                "state": "idle",
-                "condition": None,
-                "flash": 0,
-                # 공격 관련
-                "attack_interval": mob_data["attack_interval"],
-                "attack_accuracy": mob_data["attack_accuracy"],
-                "attack_timer": first_attack_delay,
-                "attack_damage": mob_data["attack_damage"] + damage_bonus
+            # 변화 X
+            "name": mob_name,
+            "zones": mob_data["zones"],
+            # 페이즈마다 변화
+            "x": x, "y": y,
+            "scale": scale,
+            # 실시간
+            "hp": mob_data["hp"] + hp_bonus,
+            "state": "idle",
+            "condition": None,
+            "flash": 0,
+            # 공격 관련
+            "attack_interval": mob_data["attack_interval"],
+            "attack_accuracy": mob_data["attack_accuracy"],
+            "attack_timer": first_attack_delay,
+            "attack_damage": mob_data["attack_damage"] + damage_bonus
         })
 
     return enemies
@@ -126,7 +122,7 @@ def check_result(player_hp, enemies, phase, state, loading):
     elif enemies and all(enemy["state"] != "idle" for enemy in enemies):
         if phase == 3:
             state = "clear"
-            print("Claer")
+            print("Clear")
         elif not loading:
             loading = True
 
@@ -136,6 +132,6 @@ def check_result(player_hp, enemies, phase, state, loading):
 def stage_level(stage, mob_data):
     hp_bonus = mob_data["hp"] * (0.13 * stage)
     damage_bonus = mob_data["attack_damage"] * (0.1 * stage)
-    delay_bonus = -(0.09 * stage)
+    delay_bonus = 0.09 * stage
 
     return hp_bonus, damage_bonus, delay_bonus

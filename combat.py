@@ -22,6 +22,7 @@ def hit_part(hit_x, hit_y, enemy):
 
     width, height = img.size
     
+    # 적 생성 위치 기준 탄착점 좌표
     local_x = int(hit_x - enemy["x"])
     local_y = int(hit_y - enemy["y"])
 
@@ -49,7 +50,7 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
     stage_record["total_shots"] += 1
 
     hit_x, hit_y = pick_shot_point(cross_x, cross_y, r)
-    shots.append([hit_x, hit_y, 30])
+    shots.append([hit_x, hit_y, 0.5])
 
     for enemy in enemies:
         if enemy["state"] != "idle":
@@ -88,9 +89,9 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
     return fire_cooldown
 
 
-def update_shots(shots):
+def update_shots(shots, dt):
     for shot in shots:
-        shot[2] -= 1
+        shot[2] -= dt
 
     return [shot for shot in shots if shot[2] > 0]
     

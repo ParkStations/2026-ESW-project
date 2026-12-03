@@ -1,6 +1,5 @@
 import random
 from config import SHOP_ITEMS, FAME_DISCOUNTS, GUNS
-from reward import get_fame_rank
 
 
 def random_shop(inventory):

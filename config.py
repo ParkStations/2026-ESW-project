@@ -26,7 +26,7 @@ GUNS = {
         "damage": 3,          # 위력
         "max_ammo": 6,        # 장탄수
         "bloom": 5,           # 반동 (반지름 증가량)
-        "recovery": 0.9,      # 회복 (반지름 감소량)
+        "recovery": 54,       # 회복 (반지름 감소량)
         "fire_interval": 0.3, # 발사 간격(초)
         "reload_time": 1.5,   # 장전 시간(초)
     },
@@ -35,7 +35,7 @@ GUNS = {
         "damage": 4,
         "max_ammo": 6,
         "bloom": 6,
-        "recovery": 0.6,
+        "recovery": 36,
         "fire_interval": 0.5,
         "reload_time": 0.4,
     },
@@ -44,7 +44,7 @@ GUNS = {
         "damage": 7,
         "max_ammo": 6,
         "bloom": 10,
-        "recovery": 0.5,
+        "recovery": 30,
         "fire_interval": 0.8,
         "reload_time": 0.7,
     },
@@ -161,18 +161,8 @@ FAME_DISCOUNTS = {
 
 # 상점
 SHOP_ITEMS = {
-    "Schofield": {
-        "price": 350
-    },
-    "Ranger": {
-        "price": 350
-    },
-    "gun_upgrade": {
-        "price": 100,
-        "purchased": 0
-    },
-    "armor_upgrade": {
-        "price": 100,
-        "purchased": 0
-    }
+    "Schofield": {"price": 350},
+    "Ranger": {"price": 350},
+    "gun_upgrade": {"price": 100, "purchased": 0},
+    "armor_upgrade": {"price": 100, "purchased": 0}
 }

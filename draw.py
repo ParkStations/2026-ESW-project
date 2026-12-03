@@ -74,13 +74,6 @@ def draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y
     return img
 
 
-def draw_playing(enemies, shots, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y):
-    img = draw_field(enemies, shots, camera_y)
-    img = draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y)
-
-    return img
-
-
 def draw_gameover(img, player_record, fame_rank, stage):
     img = apply_grayscale(img, 0)
     draw = ImageDraw.Draw(img)
@@ -123,12 +116,9 @@ def draw_clear(img, player_record, money, fame, rank):
 
     # 돈
     draw.text((35, 110), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
-#    draw.text((35, 80), f'${player_record["money"]}  (+{money})', fill=WHITE, font = FONT_25)
-
 
     # 명성
     draw.text((35, 140), f'{rank}  (+{fame})', fill=WHITE, font = FONT_25)
-#    draw.text((35, 120), f'{rank}  (+{fame})', fill=WHITE, font = FONT_25)
 
     return img
 

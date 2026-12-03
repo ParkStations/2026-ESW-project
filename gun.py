@@ -2,6 +2,9 @@ from config import GUNS
 
 
 def switch_gun(holding, inventory_size, just_pressed, reload_timer):
+    if inventory_size <= 1:
+        return holding, reload_timer
+        
     if "left" in just_pressed:
         holding = (holding - 1) % inventory_size
         reload_timer = 0

@@ -4,12 +4,8 @@ from config import WIDTH, HEIGHT
 # 이미지 불러오기
 BACKGROUNDS = {} # 2:1
 for name in ("title", "playing", "intermission"):
-    if name == "playing":
-        BACKGROUNDS[name] = Image.open(f'./assets/images/background_{name}.png').convert("RGB")
-        BACKGROUNDS[name] = BACKGROUNDS[name].resize((WIDTH, 400))
-    else:
-        BACKGROUNDS[name] = Image.open(f'./assets/images/background_{name}.png').convert("RGB")
-        BACKGROUNDS[name] = BACKGROUNDS[name].resize((WIDTH, HEIGHT))
+    h = 400 if name == "playing" else HEIGHT
+    BACKGROUNDS[name] = Image.open(f'./assets/images/background_{name}.png').convert("RGB").resize((WIDTH, h))
 
 BLACK_SCREEN = Image.new("RGB", (WIDTH, HEIGHT), "black")
 

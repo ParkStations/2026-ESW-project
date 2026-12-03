@@ -54,7 +54,7 @@ def _poll():
 
 def show(img):
     global _prev
-    img = img.convert("RGB").rotate(180)                   # 회전은 여기서 직접
+    img = img.convert("RGB").rotate(180)                   # 화면 회전
 
     if _prev is None:
         _disp.image(img)                                   # 첫 프레임은 전체 전송

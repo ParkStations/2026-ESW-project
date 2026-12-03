@@ -1,5 +1,5 @@
-#import pi_io as io
-import pc_io as io
+import pi_io as io
+#import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS, SHOP_ITEMS
@@ -116,8 +116,8 @@ def reset_game():
     # 인벤토리
     inventory = [
         {"id": "Cattleman", "ammo": 0, "upgrade": 0},
-        {"id": "Ranger", "ammo": 0, "upgrade": 0},
-        {"id": "Schofield", "ammo": 0, "upgrade": 0}
+#        {"id": "Ranger", "ammo": 0, "upgrade": 0},
+#        {"id": "Schofield", "ammo": 0, "upgrade": 0}
     ]
     holding = 0
     current_gun = inventory[holding]
@@ -138,7 +138,7 @@ def frame():
     global state, next_state, loading, load_timer, fade_dir, img
     global stage, phase, current_stage, enemies
     global max_hp, player_hp, hit_timer, rank, reward_given
-    global shop_item, discounted
+    global shop_item, shop_price, discounted
 
     global x, y, r, wobble_vx, wobble_vy, wobble_ay, camera_y
     global moving, dash
@@ -161,21 +161,25 @@ def frame():
     # 플레이
     elif state == "playing":
         is_boss = bool(enemies and "boss" in enemies[0]["name"])
+        fire_cooldown = max(0, fire_cooldown - dt)
+
 
         if not is_boss:
             camera_y = min(160, camera_y + 800 * dt) if "B" in pressed else max(0, camera_y - 800 * dt)
 
+        is_in_cover = bool(camera_y == 160)
+
+        # 결투 중 총 교체
         if is_boss and "B" in pressed:
             moving, dash, fired = False, False, False
 
             holding, reload_timer = switch_gun(holding, len(inventory), just_pressed, reload_timer)
             current_gun = inventory[holding]
 
-        is_in_cover = bool(camera_y == 160)
-
         # 전환 중
-        if 0 < camera_y < 160:
+        elif 0 < camera_y < 160:
             moving, dash, fired = False, False, False
+            reload_timer = 0
 
         # 은폐 중
         elif is_in_cover:
@@ -189,13 +193,12 @@ def frame():
             moving = bool({"up", "left", "down", "right"} & pressed)
             dash = is_dash(moving, dash, just_pressed, now, last)
 
-            x, y = control_crosshair(dash, pressed, x, y)
+            x, y = control_crosshair(dash, dt, pressed, x, y)
             x, y, wobble_vx, wobble_vy, wobble_ay = wobble(x, y, wobble_vx, wobble_vy, wobble_ay)
             x, y = limit_position(x, y)
 
             # 발사 처리
             fire_pressed = bool("A" in just_pressed)
-            fire_cooldown = max(0, fire_cooldown - dt)
             fired = can_fire(fire_pressed, fire_cooldown, current_gun["ammo"], is_in_cover)
 
             if fire_pressed and current_gun["ammo"] <= 0:
@@ -204,13 +207,11 @@ def frame():
             if fired:
                 fire_cooldown = fire_shot(x, y, r, current_gun, enemies, shots, stage_record)
 
-        # 교전 공통 부분
-
         # 탄착점 및 적 리스트 갱신
-        shots = update_shots(shots)
+        shots = update_shots(shots, dt)
         enemies = update_enemies(enemies, dt)
 
-        # 적 공격 (엄폐 중에도 계속)
+        # 적 공격
         player_hp, damaged = enemy_attack(enemies, is_in_cover, dt, player_hp)
         if damaged:
             hit_timer = 0.15
@@ -218,7 +219,7 @@ def frame():
             hit_timer = max(0.0, hit_timer - dt)
 
         # 반지름 변화
-        r = update_radius(r, is_in_cover, current_gun, fired, moving, dash)
+        r = update_radius(r, is_in_cover, fired, moving, dash, dt, current_gun)
 
         # 승패 판정
         state, loading = check_result(player_hp, enemies, phase, state, loading)
@@ -228,7 +229,7 @@ def frame():
         img = draw_ui(img, x, y, r, (player_hp/max_hp), current_gun, hit_timer, camera_y)
         img = draw_gameover(img, player_record, rank, stage) if state == "gameover" else img
 
-    # 클리어 (전투 화면 배경)
+    # 클리어
     elif state == "clear":
         if not reward_given:
             money, fame = update_record(player_record, stage_record)
@@ -266,8 +267,7 @@ def frame():
     elif state == "intermission":
         if not shop_item:
             shop_item = random_shop(inventory)
-
-        shop_price, discounted = get_shop_price(shop_item, rank)
+            shop_price, discounted = get_shop_price(shop_item, rank)
 
         if "B" in just_pressed and not loading:
             next_state = "playing"

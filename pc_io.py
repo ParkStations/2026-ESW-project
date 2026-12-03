@@ -1,9 +1,8 @@
 import tkinter as tk
 from PIL import Image, ImageTk
 
-SCALE = 2                                    # PC 창에서만 확대해서 보기
+SCALE = 2
 
-# 키보드 대응표 (PC)
 KEY_MAP = {
     "w": "up", "a": "left", "s": "down", "d": "right",
     "k": "A", "m": "B", "return": "start",
