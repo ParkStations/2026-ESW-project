@@ -61,8 +61,6 @@ def draw_ui(img, cross_x, cross_y, r, hp_ratio, current_gun, hit_timer, camera_y
             outline=WHITE if hit_timer > 0 else hp_color, width=2)
         draw.ellipse((cross_x - 1 , cross_y - 1, cross_x + 1, cross_y + 1), 
             fill=WHITE if hit_timer > 0 else GREEN)
-#        draw.point((cross_x, cross_y), 
-#            fill=WHITE if hit_timer > 0 else GREEN)
 
     # 현재 총
     draw.text((30 + dx , 200 + dy), f'{current_gun["id"]}', fill=WHITE, font = FONT_15)
@@ -80,7 +78,7 @@ def draw_gameover(img, player_record, fame_rank, stage):
 
     draw.text((73, 20), 'Wasted', fill=WHITE, font = FONT_25)
 
-    # player record
+    # 플레이 기록
     hits, total = player_record["hit_shots"], player_record["total_shots"]
     accuracy = (hits / total * 100) if total else 0
 

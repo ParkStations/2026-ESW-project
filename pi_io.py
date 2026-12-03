@@ -37,7 +37,7 @@ _disp = st7789.ST7789(
 )
 
 _backlight = digitalio.DigitalInOut(board.D26)
-_backlight.switch_to_output(value=True)           # HIGH = 켜짐
+_backlight.switch_to_output(value=True)                           # HIGH = 켜짐
 
 # ───────── 프레임 루프 ─────────
 _next = None
@@ -54,16 +54,16 @@ def _poll():
 
 def show(img):
     global _prev
-    img = img.convert("RGB").rotate(180)                   # 화면 회전
+    img = img.convert("RGB").rotate(180)                          # 화면 회전
 
     if _prev is None:
-        _disp.image(img)                                   # 첫 프레임은 전체 전송
+        _disp.image(img)                                          # 첫 프레임은 전체 전송
     else:
-        box = ImageChops.difference(_prev, img).getbbox()  # 달라진 곳의 사각형
+        box = ImageChops.difference(_prev, img).getbbox()         # 달라진 곳의 사각형
         if box is None:
-            return                                         # 바뀐 게 없으면 보내지 않음
+            return                                                # 바뀐 게 없으면 보내지 않음
         left, top, right, bottom = box
-        _disp.image(img.crop(box), x=left, y=top)          # 그 부분만 전송
+        _disp.image(img.crop(box), x=left, y=top)                 # 그 부분만 전송
 
     _prev = img
 

@@ -115,8 +115,6 @@ def reset_game():
     # 인벤토리
     inventory = [
         {"id": "Cattleman", "ammo": 0, "upgrade": 0},
-#        {"id": "Ranger", "ammo": 0, "upgrade": 0},
-#        {"id": "Schofield", "ammo": 0, "upgrade": 0}
     ]
     holding = 0
     current_gun = inventory[holding]
