@@ -1,5 +1,4 @@
 import pi_io as io
-#import pc_io as io
 import time
 
 from config import GUNS, FRAME_MS, SHOP_ITEMS
@@ -202,7 +201,7 @@ def frame():
             fired = can_fire(fire_pressed, fire_cooldown, current_gun["ammo"], is_in_cover)
 
             if fire_pressed and current_gun["ammo"] <= 0:
-                print("딸깍")
+                pass
 
             if fired:
                 fire_cooldown = fire_shot(x, y, r, current_gun, enemies, shots, stage_record)
@@ -237,8 +236,6 @@ def frame():
             reward_given = True
 
             img = draw_clear(img, player_record, money, fame, rank)
-
-            print("돈",player_record["money"], " 명성", player_record["fame"] )
 
         if "A" in just_pressed:
             loading = True
@@ -277,12 +274,9 @@ def frame():
             if buy_item(shop_item, discounted, player_record, inventory):
                 max_hp = upgrade(shop_item, inventory, max_hp)
                 player_hp = max_hp
-                print("구매 성공")
 
                 next_state = "playing"
                 loading = True
-            else:
-                print("구매 실패")
         
         img = draw_intermission(
             shop_item,

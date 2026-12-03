@@ -63,7 +63,6 @@ def fire_shot(cross_x, cross_y, r, current_gun, enemies, shots, stage_record):
 
             damage = gun["damage"] + current_gun["upgrade"]
             enemy["hp"] -= damage * PART_MULT[part]
-            print(part, "hp:", enemy["hp"])
 
             if enemy["hp"] <= 0:
                 if part == "arm":
@@ -120,9 +119,6 @@ def enemy_attack(enemies, is_in_cover, dt, player_hp):
             if random.random() < accuracy:
                 player_hp -= enemy["attack_damage"]
                 damaged = True
-                print("적 공격 성공! hp:", player_hp)
-            else:
-                print("적 공격 실패! hp:", player_hp)
 
             enemy["attack_timer"] = enemy["attack_interval"]
 
