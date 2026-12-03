@@ -1,6 +1,7 @@
 from PIL import Image
 from config import WIDTH, HEIGHT
 
+
 # 이미지 불러오기
 BACKGROUNDS = {} # 2:1
 for name in ("title", "playing", "intermission"):

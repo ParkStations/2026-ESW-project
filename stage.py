@@ -1,6 +1,7 @@
+import random
 from config import ENEMY_TYPES, WIDTH, HEIGHT
 from assets import ENEMY
-import random
+
 
 def is_overlap(w, h, cx, cy, cw, ch, positions, scales):
     for i in range(len(positions)):

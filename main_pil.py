@@ -1,6 +1,5 @@
 import pi_io as io
 import time
-
 from config import GUNS, FRAME_MS, SHOP_ITEMS
 from assets import BACKGROUNDS
 from crosshair import control_crosshair, wobble, limit_position, update_radius, is_dash
@@ -10,6 +9,7 @@ from draw import draw_field, draw_ui, draw_gameover, draw_clear, draw_intermissi
 from stage import spawn_enemies, advance_phase, random_stage, check_result
 from reward import update_record, get_fame_rank
 from shop import random_shop, get_shop_price, buy_item, upgrade
+
 
 # 게임 상태
 state = "title"
@@ -30,6 +30,7 @@ shots = []
 # 기록
 player_record = {}
 stage_record = {}
+
 
 # 초기화
 def reset_phase():

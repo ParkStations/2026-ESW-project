@@ -1,12 +1,11 @@
 import random
-
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 from config import WIDTH, HEIGHT, RED, GREEN, WHITE, YELLOW, HP_RANKS
 from assets import BACKGROUNDS, PLAYER_IDLE, ENEMY, CYLINDERS, BLACK_SCREEN, ITEMS
 
+
 FONT_25 = ImageFont.load_default(size=25)
 FONT_15 = ImageFont.load_default(size=15)
-
 
 def draw_field(enemies, shots, camera_y):
     img = BACKGROUNDS["playing"].copy()
