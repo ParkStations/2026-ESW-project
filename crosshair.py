@@ -25,9 +25,8 @@ def is_dash(moving, dash, just_pressed, now, last):
     return False
 
 
-def control_crosshair(dash, dt, pressed, cross_x, cross_y):
-    speed_moving = 78 * dt if dash else 36 * dt
-#    speed_moving = 1.3 if dash else 0.6
+def control_crosshair(dash, pressed, cross_x, cross_y):
+    speed_moving = 1.3 if dash else 0.6
 
     if "up" in pressed:
         cross_y -= speed_moving
@@ -62,21 +61,18 @@ def limit_position(cross_x, cross_y):
     return cross_x, cross_y
 
 
-def update_radius(radius, is_in_cover, fired, moving, dash, dt, current_gun):
+def update_radius(radius, is_in_cover, fired, moving, dash, current_gun):
     if is_in_cover:
         radius = 13
     else:
         if fired:
             radius += GUNS[current_gun["id"]]["bloom"]
         elif dash:
-#            radius += 0.5
-            radius += 30 * dt
+            radius += 0.5
         elif moving:
-#            radius += 0.03
-            radius += 1.8 * dt
+            radius += 0.03
         else:
-            radius -= (1.2 + GUNS[current_gun["id"]]["recovery"] * ((radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN))) * dt
-#            radius -= 0.02 + GUNS[current_gun["id"]]["recovery"] * ((radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN))
+            radius -= 0.02 + GUNS[current_gun["id"]]["recovery"] * ((radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN))
 
     radius = max(RADIUS_MIN, min(radius, RADIUS_MAX))
 

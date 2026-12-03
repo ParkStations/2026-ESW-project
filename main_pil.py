@@ -193,7 +193,7 @@ def frame():
             moving = bool({"up", "left", "down", "right"} & pressed)
             dash = is_dash(moving, dash, just_pressed, now, last)
 
-            x, y = control_crosshair(dash, dt, pressed, x, y)
+            x, y = control_crosshair(dash, pressed, x, y)
             x, y, wobble_vx, wobble_vy, wobble_ay = wobble(x, y, wobble_vx, wobble_vy, wobble_ay)
             x, y = limit_position(x, y)
 
@@ -219,7 +219,7 @@ def frame():
             hit_timer = max(0.0, hit_timer - dt)
 
         # 반지름 변화
-        r = update_radius(r, is_in_cover, fired, moving, dash, dt, current_gun)
+        r = update_radius(r, is_in_cover, fired, moving, dash, current_gun)
 
         # 승패 판정
         state, loading = check_result(player_hp, enemies, phase, state, loading)
