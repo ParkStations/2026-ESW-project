@@ -72,11 +72,12 @@ def spawn_enemies(current_phase, stage):
     mob_data = ENEMY_TYPES[mob_name]
 
     hp_bonus, damage_bonus, delay_bonus = stage_level(stage, mob_data)
-    first_attack_delay = max(1.0, (4.5 - delay_bonus)) if "boss" in mob_name else random.uniform(2.0, 4.0)
 
     for i in range(count):
         x, y = current_phase["positions"][i]
         scale = current_phase["scales"][i]
+        first_attack_delay = max(1.0, (4.5 - delay_bonus)) if "boss" in mob_name else random.uniform(2.0, 4.0)
+        
         enemies.append({
             # 변화 X
             "name": mob_name,
