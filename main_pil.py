@@ -212,7 +212,7 @@ def frame():
         # 적 공격
         player_hp, damaged = enemy_attack(enemies, is_in_cover, dt, player_hp)
         if damaged:
-            hit_timer = 0.15
+            hit_timer = 0.1
         else:
             hit_timer = max(0.0, hit_timer - dt)
 
