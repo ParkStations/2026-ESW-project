@@ -5,11 +5,6 @@ git add .
 git commit -m "update"
 git push origin no-pygame
 
-# rpi terminal
-sudo shutdown -h now
-
-source ~/pi-game/env/bin/activate
-python ~/pi-game/2026-ESW-project/main_pil.py
 
 # 화면 출력 공간
 frame = tk.Label(root)
